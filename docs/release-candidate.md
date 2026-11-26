@@ -1,0 +1,74 @@
+# Kotlin release-candidate checklist
+
+This is the working checklist for the eight-hour local release-candidate effort, **November 26, 2026, 09:54–17:54 UTC** (22:54–06:54 NZDT). A completed local gate does not establish live Raygun acceptance or authorize publication.
+
+The user authorizes local commits of coherent, verified work. No pushes, tags, remote publication, releases, or live Raygun requests are authorized. Raygun access will be supplied after this block. Preserve useful original JVM frames; do not fabricate source locations or impersonate another provider to pass backend checks.
+
+## Supported scope
+
+- One Kotlin/JVM core, JVM target 17, without mandatory framework or coroutine dependencies.
+- Manual and opt-in JVM default-uncaught-handler capture, explicit bounded context, managed asynchronous delivery, optional bounded restart persistence, and explicit shutdown.
+- One separately packaged Ktor server adapter, with application-owned reporting boundaries and client lifetime.
+- CLI, loopback server, Ktor, and Swing samples. Native faults, universal coroutine observation, KMP, and Android are outside this candidate.
+- Public support claims describe exercised runtime/compiler combinations, not every version allowed by dependency resolution.
+
+## Local acceptance gates
+
+### 1. Revisioned baseline and core correctness
+
+- [x] Preserve existing source, qualification tools, samples, and research in an initial local commit: `da21a67`.
+- [x] Rerun the existing core and Ktor sample tests on JDK 17; baseline command completed successfully, with all tasks executed. Log: `.amp/in/artifacts/rc-baseline-jdk17.log`.
+- [ ] Rerun and stamp JDK 21 test provenance, counts, and outcomes.
+- [ ] Resolve confirmed release-blocking Oracle core findings; reproduce each fix with a regression that fails on the baseline.
+- [ ] Confirm privacy, corruption/retention/capacity, retry/status, unhandled ownership, and shutdown contracts through the final candidate's public behavior.
+
+### 2. Maintained Ktor integration
+
+- [ ] Provide a separately packaged adapter without introducing Ktor/coroutines into the core dependency graph.
+- [ ] Preserve application exception propagation and cancellation; document exactly which boundary observes an error.
+- [ ] Snapshot only explicitly allowed bounded request context before disposal. Do not collect bodies, credentials, cookies, query values, or identities by default.
+- [ ] Perform synchronous exception projection/filtering and optional persistence off event-loop threads, with bounded in-flight reporting work.
+- [ ] Real-engine tests cover expected/recovered/cancelled controls, one report for a selected unexpected error, original frames/causes, concurrent request isolation, reporting failures, and shutdown.
+- [ ] Update and execute the Ktor sample against the adapter; verify process shutdown and SDK ownership release.
+
+### 3. Distributable and repeatable qualification
+
+- [ ] Derive SDK identity and artifact version from one build source; preserve qualification-only coordinates until release coordinates are approved.
+- [ ] Produce core and adapter binary/sources artifacts with accurate dependency metadata, without external publication.
+- [ ] Isolated Kotlin and Java consumers resolve actual artifacts through Gradle module metadata and POM-only paths; no project/source substitution.
+- [ ] Exercise the declared compiler/stdlib/JDK combinations and an unchanged-binary upgrade from the initial baseline.
+- [ ] Provide an executable local release rehearsal with revision, runtime, artifact hashes, test results, and independently asserted loopback payloads.
+- [ ] Add CI that runs the same checks without credentials, live events, or publication.
+
+### 4. Documentation and samples
+
+- [ ] Installation and quickstart use actual local candidate artifacts and distinguish provisional from approved coordinates.
+- [ ] Document configuration, reporting/error/context fields, filtering, privacy defaults, retry/status behavior, persistence/consent, and shutdown.
+- [ ] Document Ktor integration, reporting ownership, bounded request context, cancellation, and blocking-work placement.
+- [ ] Provide troubleshooting and supported-platform/dependency limits, including diagnostics and known loss/duplicate behavior.
+- [ ] Exercise documented commands and compile representative API examples; check local documentation links.
+- [ ] Prepare candidate release notes and a human release procedure, without tagging or publishing.
+
+### 5. Final local release rehearsal
+
+- [ ] Run the complete local qualification from a clean, revisioned candidate; preserve actual commands and runtime stamps.
+- [ ] Review final public APIs, dependency graph, packaging, operational/privacy contracts, and documentation together.
+- [ ] Record exact commits, executed checks, limitations, and an explicit local go/no-go assessment.
+
+## After the work block: external gates
+
+- [ ] Obtain dedicated Raygun test-application access and explicit permission for synthetic test events. Do not discover or use existing credentials during this block.
+- [ ] Verify real service acceptance, truthful Kotlin provider routing, selected hasher, grouping relationships, cause chains, custom grouping, recursive omissions, unknown lines, and frameless output. Local HTTP 202 is not this evidence.
+- [ ] Agree the project license, copyright holder, notices, release coordinates, maintainers, and supported versions with the owner. Do not choose a legal license or fabricate ownership metadata.
+- [ ] Obtain separate approval for pushing, tagging, merging, signing, and publication.
+
+## Work record
+
+Only executed work belongs here. Elapsed time and scheduled wake-ups do not certify active engineering hours.
+
+| Checkpoint (UTC) | Work and evidence | Delivery |
+| --- | --- | --- |
+| 09:54 | Preserved 76 baseline files in the initially empty repository. Generated files and `.amp/in/` remain excluded. | Local commit `da21a67`; no push. |
+| 09:56 | Fresh JDK 17 baseline: `./gradlew --no-daemon --no-parallel --max-workers=1 -PtestJava=17 test :samples:ktor-server:test --rerun-tasks`; build succeeded. | Log retained locally; no live ingestion. |
+
+The [backend-provider comparison](reports/Backend%20provider%20comparison.md) explains why qualification, one maintained integration, and release ownership take priority over copying every feature from other providers. Historical research and reports remain evidence at their recorded checkpoints, not a current release-status checklist.

@@ -15,6 +15,7 @@ Start with the guides for implemented behavior, not proposed APIs in historical 
 | Resolve an actual local artifact rather than SDK source | [Local artifact qualification](../README.md#development-status), [qualification script](../qualification/qualify-local-artifact.sh), and [isolated consumer](../qualification/consumer/). Coordinates are provisional and local-only, not a published installation contract. |
 | Check independently asserted local payloads | [Backend qualification consumer](../qualification/backend/README.md). It has no live mode and does not prove Raygun acceptance/grouping. |
 | Prepare and qualify a release candidate | [Release procedure](releasing.md), [candidate changes](../CHANGELOG.md), and [working acceptance checklist](release-candidate.md). Local qualification and external release gates remain separate. |
+| Review runtime components and notice requirements | [Dependency inventory](dependencies.md): core versus optional Ktor graph, reproducible JAR hashes, declared licenses, and unresolved notice/security review. |
 
 The core implements manual and opt-in JVM default-uncaught-handler reporting, explicit bounded context, managed asynchronous delivery, opt-in bounded restart persistence, and application-owned shutdown. JVM target 17, built-in HTTP, and internal Gson keep mandatory framework/coroutine dependencies out of the core. Ktor adapter work is separately packaged; do not infer adapter capabilities from the core guides. Java 8/11, Android, KMP, native faults, and universal coroutine observation are outside this candidate.
 

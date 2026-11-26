@@ -1,3 +1,7 @@
+import groovy.json.JsonOutput
+import java.security.MessageDigest
+import org.gradle.api.artifacts.component.ModuleComponentIdentifier
+
 plugins {
     kotlin("jvm") version "2.4.21"
     `java-library`
@@ -61,6 +65,39 @@ tasks.test {
 allprojects {
     tasks.withType<Jar>().configureEach {
         manifest.attributes("Implementation-Version" to rootProject.version.toString())
+    }
+    plugins.withId("java-library") {
+        tasks.register("runtimeDependencyInventory") {
+            group = "verification"
+            description = "Record resolved third-party runtime JAR coordinates and SHA-256 hashes"
+            val runtime = configurations.named("runtimeClasspath")
+            val output = layout.buildDirectory.file("reports/dependencies/runtime-inventory.json")
+            val projectPath = project.path
+            val sdkVersion = rootProject.version.toString()
+            inputs.files(runtime)
+            inputs.property("sdkVersion", sdkVersion)
+            outputs.file(output)
+            doLast {
+                val dependencies = runtime.get().resolvedConfiguration.resolvedArtifacts
+                    .filter { it.id.componentIdentifier is ModuleComponentIdentifier }
+                    .sortedBy { it.moduleVersion.id.toString() }
+                    .map { artifact ->
+                        mapOf(
+                            "component" to artifact.moduleVersion.id.toString(),
+                            "artifact" to artifact.file.name,
+                            "sha256" to MessageDigest.getInstance("SHA-256").digest(artifact.file.readBytes())
+                                .joinToString("") { "%02x".format(it) },
+                        )
+                    }
+                val file = output.get().asFile
+                file.parentFile.mkdirs()
+                file.writeText(JsonOutput.prettyPrint(JsonOutput.toJson(mapOf(
+                    "project" to projectPath, "sdkVersion" to sdkVersion,
+                    "dependencies" to dependencies,
+                ))) + "\n")
+                logger.lifecycle("Runtime dependency inventory: ${dependencies.size} third-party JARs; $file")
+            }
+        }
     }
     tasks.withType<Test>().configureEach {
         javaLauncher = project.extensions.getByType<JavaToolchainService>().launcherFor {

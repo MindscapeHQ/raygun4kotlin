@@ -28,7 +28,7 @@ def anchors(path):
 def check_links():
     pages = [ROOT / name for name in (
         "README.md", "CHANGELOG.md", "samples/README.md", "docs/README.md", "docs/release-candidate.md", "docs/releasing.md",
-        "qualification/backend/README.md",
+        "docs/dependencies.md", "qualification/backend/README.md",
     )] + sorted((ROOT / "docs/guides").glob("*.md"))
     count = 0
     for page in pages:

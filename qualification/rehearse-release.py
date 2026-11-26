@@ -130,6 +130,15 @@ def main():
         repository = ROOT / "build/qualification-repository"
         manifest["artifactSha256"] = hashes(repository, "**/*")
 
+        execute("runtime-dependencies", gradle(".", ":runtimeDependencyInventory",
+                ":integrations:ktor:runtimeDependencyInventory"))
+        inventories = output / "runtime-inventories"
+        inventories.mkdir()
+        for name, project in (("core", ""), ("ktor", "integrations/ktor")):
+            source = ROOT / project / "build/reports/dependencies/runtime-inventory.json"
+            shutil.copy2(source, inventories / f"{name}.json")
+        manifest["runtimeInventorySha256"] = hashes(inventories, "*.json")
+
         for compiler in ("2.4.21", "2.3.21"):
             for project in ("consumer", "ktor-consumer"):
                 for mode in ("module", "pom"):

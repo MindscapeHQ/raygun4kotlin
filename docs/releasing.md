@@ -11,6 +11,8 @@ Use this procedure to prepare a reviewable local candidate. Local qualification 
 
 For the first candidate, the initial local commit is `da21a671f329e823bd546386c3f8d7a6e793f9e7`. The CI workflow builds that exact Git archive for its narrow snapshot-upgrade check. This is not a previously released version or a general binary-compatibility guarantee.
 
+For a disposable Linux qualification container running under a UID without a passwd entry, set `HOME` and the JVM `user.home` to the same writable absolute directory **outside the checkout**. For example, supply container-scoped `HOME=/tmp/rc-home` and `JAVA_TOOL_OPTIONS=-Duser.home=/tmp/rc-home`, and create that directory before Gradle runs. Preserve any other required JVM options. On the tested Temurin 17, `HOME` alone leaves `user.home` as `?`; Swing font initialization can then create a relative `?/.java/fonts` cache and correctly fail the clean-worktree gate. This is a qualification-environment requirement, not a reason to ignore generated source-tree changes or modify global JVM settings.
+
 ## Run the local rehearsal
 
 From the repository root:

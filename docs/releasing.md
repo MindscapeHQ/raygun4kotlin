@@ -23,7 +23,7 @@ Replace `/PATH/TO/EARLIER_SDK.jar` with the preserved earlier JAR. Omitting this
 
 The rehearsal performs these checks in order:
 
-- Rerun core, Ktor adapter, and real-engine sample tests on JDK 17 and 21. Retain each runtime's XML and actual runtime/vendor/path logs. Missing tests, failures, errors, or skips fail qualification.
+- Rerun core, Ktor adapter, real-engine Ktor sample, and JDK HTTP server sample tests on JDK 17 and 21. Retain each runtime's XML and actual runtime/vendor/path logs. Missing tests, failures, errors, or skips fail qualification. Server process checks use ephemeral loopback ports and verify SIGTERM shutdown without touching services on 8080 or 18081.
 - Generate core and adapter binary/source artifacts in `build/qualification-repository`, and verify exact POM/module dependencies, sources, hashes, SDK manifests, and JVM-17 bytecode. Ktor/coroutines must remain outside the core graph; Gson must remain runtime-only.
 - Compile isolated core Kotlin/Java and Ktor application consumers with Kotlin 2.4.21 and 2.3.21, through both Gradle metadata and POM-only resolution. Run each on 17 and run the same bytecode on 21 with compile tasks excluded. Verify class hashes, actual runtime, and loaded SDK artifact. The declared stdlib remains 2.4.21: this does not test forcing an earlier stdlib.
 - Check maintained documentation links and compile the complete Kotlin/Java guide examples against actual artifacts. API signatures and Gradle fragments are reference-only, not executable example qualification.

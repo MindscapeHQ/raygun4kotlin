@@ -51,6 +51,16 @@ curl --fail -X POST http://127.0.0.1:18081/error
 
 `/health` returns `ok`. `/error` reports admission without claiming delivery; it does not turn your incoming request into event context. Unsupported methods return 405. Stop the server with Ctrl-C to run its shutdown flush. Port 18081 keeps the sample separate from services using 8080; do not stop unrelated services to run this sample.
 
+If 18081 is also occupied, let the operating system choose an unused port:
+
+```sh
+./gradlew :samples:server:run --args='--port=0'
+```
+
+Use the port in the printed `Sample listening on` URL for requests. `--port=NUMBER` accepts 0–65535 and defaults to 18081. The listener always binds to `127.0.0.1`. The shutdown hook stops the server, flushes, closes the SDK, and waits up to three seconds for SDK ownership release before closing dummy ingestion. Flush and ownership release are reported separately.
+
+Run `./gradlew :samples:server:test --rerun-tasks` for the two local checks: invalid options fail before starting resources, and a real child JVM on an ephemeral port preserves health/error/method/path responses, admits one synthetic event, then flushes, releases SDK ownership, closes its listener, and exits on SIGTERM. A synthetic key in the child environment must remain unused and absent from output without `--live`. These are macOS/Linux process and dummy-ingestion checks, not real Raygun or Windows evidence. The release rehearsal runs them on both JDK 17 and 21.
+
 ## Run the Ktor server
 
 This application uses Ktor's CIO engine, routing DSL, and `StatusPages`. Both the application listener and dummy ingestion bind to ephemeral `127.0.0.1` ports. It reuses `SampleEnvironment`, disables global uncaught reporting, and sends only synthetic events to local ingestion. It accepts no arguments, rejects `--live`, and ignores `RAYGUN_API_KEY`.

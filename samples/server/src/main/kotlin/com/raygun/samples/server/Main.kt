@@ -18,12 +18,17 @@ private fun HttpExchange.respond(status: Int, text: String) {
 }
 
 fun main(args: Array<String>) {
-    require(args.all { it == "--live" }) { "Usage: [--live]" }
+    val portArguments = args.filter { it.startsWith("--port=") }
+    require(portArguments.size <= 1 && args.all { it == "--live" || it.startsWith("--port=") }) {
+        "Usage: [--live] [--port=0..65535]"
+    }
+    val port = portArguments.singleOrNull()?.substringAfter('=')?.toInt() ?: 18081
+    require(port in 0..65535) { "Port must be between 0 and 65535; 0 selects an unused port" }
     val environment = SampleEnvironment("--live" in args)
     val client = environment.client()
     val executor = Executors.newFixedThreadPool(2)
     val server = try {
-        HttpServer.create(InetSocketAddress("127.0.0.1", 18081), 0)
+        HttpServer.create(InetSocketAddress("127.0.0.1", port), 0)
     } catch (failure: Exception) {
         executor.shutdownNow()
         client.close()
@@ -52,7 +57,10 @@ fun main(args: Array<String>) {
             executor.shutdown()
             println(environment.deliverySummary(client.flushBlocking(5.seconds)))
         } finally {
-            try { client.close() } finally {
+            try {
+                client.close()
+                println("SDK ownership released=${client.awaitClosed(3.seconds)}")
+            } finally {
                 environment.close()
                 stopped.countDown()
             }

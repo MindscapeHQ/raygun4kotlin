@@ -105,6 +105,7 @@ def main():
         test_projects = {
             "core": ("", ":test", 53), "ktor": ("integrations/ktor", ":integrations:ktor:test", 4),
             "ktor-sample": ("samples/ktor-server", ":samples:ktor-server:test", 2),
+            "jdk-server-sample": ("samples/server", ":samples:server:test", 2),
         }
         for runtime in (17, 21):
             log = execute(f"tests-jdk{runtime}", gradle(".", f"-PtestJava={runtime}",

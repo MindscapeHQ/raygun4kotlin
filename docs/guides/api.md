@@ -8,7 +8,7 @@ For delivery, persistence, privacy, and shutdown details, see [Core operations](
 
 ## Install the local candidate
 
-Use a Kotlin/JVM application with a JDK 17 toolchain. This checkout builds with Kotlin 2.4.21 and Gradle 9.4.1. The [isolated artifact consumer](../../qualification/consumer/) verifies the selected compiler/runtime rather than inferring support from a version number.
+Use a Kotlin/JVM application with a JDK 17 toolchain. This checkout builds with Kotlin 2.4.21 and Gradle 9.9.2; review the [build-tool security and compatibility limits](../dependencies.md#build-tool-security-and-compatibility). The [isolated artifact consumer](../../qualification/consumer/) verifies the selected compiler/runtime rather than inferring support from a version number.
 
 From the SDK checkout, generate both candidate artifacts and run isolated consumption checks:
 

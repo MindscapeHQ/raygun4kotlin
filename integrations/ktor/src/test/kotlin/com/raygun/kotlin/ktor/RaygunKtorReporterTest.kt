@@ -193,6 +193,7 @@ class RaygunKtorReporterTest {
             }
             routing {
                 post("/unexpected") { failCheckout() }
+                post("/unexpected-child") { coroutineScope { launch { failCheckout() } } }
                 post("/expected") { throw ExpectedFailure() }
                 post("/recovered") {
                     try { throw IllegalArgumentException("recovered") } catch (_: IllegalArgumentException) { }
@@ -210,8 +211,9 @@ class RaygunKtorReporterTest {
             controls()
             assertTrue(fixture.payloads.isEmpty())
             val ids = (1..12).map { "synthetic-$it" }
-            val responses = ids.map { id ->
-                http.sendAsync(request(fixture.port, "/unexpected?secret=never-collect", id), HttpResponse.BodyHandlers.ofString())
+            val responses = ids.mapIndexed { index, id ->
+                val path = if (index % 2 == 0) "/unexpected" else "/unexpected-child"
+                http.sendAsync(request(fixture.port, "$path?secret=never-collect", id), HttpResponse.BodyHandlers.ofString())
             }.map { it.get(12, TimeUnit.SECONDS) }
             responses.forEach { assertEquals(500, it.statusCode()); assertEquals("unavailable", it.body()) }
             controls()
@@ -292,12 +294,29 @@ class RaygunKtorReporterTest {
     }
 
     @Test
-    fun `reporting callback failure and supplied cancellation preserve application policy`() {
-        Fixture { reporter ->
+    fun `reporting failures distinguish core filter containment from adapter cancellation`() {
+        Fixture(maxInFlight = 1, configure = {
+            beforeManualSend = { event ->
+                if ("filter-cancellation" in event.context.tags) throw CancellationException("local filter cancellation")
+                event
+            }
+        }) { reporter ->
             routing {
                 post("/failed-callback") {
                     val result = reporter.capture(call, IllegalArgumentException("synthetic")) { error("bad callback") }
                     call.respondText(result.name, status = HttpStatusCode.ServiceUnavailable)
+                }
+                post("/filter-cancellation") {
+                    val result = reporter.capture(call, IllegalArgumentException("synthetic")) { tag("filter-cancellation") }
+                    call.respondText(result.name, status = HttpStatusCode.ServiceUnavailable)
+                }
+                post("/callback-cancellation") {
+                    val cancellation = CancellationException("local context cancellation")
+                    try {
+                        reporter.capture(call, IllegalArgumentException("synthetic")) { throw cancellation }
+                        error("Context callback cancellation must be propagated")
+                    } catch (actual: CancellationException) { assertEquals(cancellation.message, actual.message) }
+                    call.respondText("callback cancellation propagated")
                 }
                 post("/cancelled") {
                     val cancellation = CancellationException("synthetic cancellation")
@@ -307,14 +326,26 @@ class RaygunKtorReporterTest {
                     } catch (actual: CancellationException) { assertSame(cancellation, actual) }
                     call.respondText("cancellation propagated")
                 }
+                post("/after-failures") {
+                    call.respondText(reporter.capture(call, java.io.IOException("next capture")).name)
+                }
             }
         }.use { fixture ->
             val failed = http.send(request(fixture.port, "/failed-callback"), HttpResponse.BodyHandlers.ofString())
             assertEquals(503, failed.statusCode())
             assertEquals("REJECTED", failed.body())
+            val filtered = http.send(request(fixture.port, "/filter-cancellation"), HttpResponse.BodyHandlers.ofString())
+            assertEquals(503, filtered.statusCode())
+            assertEquals("REJECTED", filtered.body(), "The core contains filter exceptions while the request job remains active")
+            assertEquals("callback cancellation propagated", http.send(request(fixture.port, "/callback-cancellation"), HttpResponse.BodyHandlers.ofString()).body())
             assertEquals("cancellation propagated", http.send(request(fixture.port, "/cancelled"), HttpResponse.BodyHandlers.ofString()).body())
             assertTrue(fixture.client.flushBlocking(2.seconds))
             assertTrue(fixture.payloads.isEmpty())
+            assertEquals("ACCEPTED", http.send(request(fixture.port, "/after-failures"), HttpResponse.BodyHandlers.ofString()).body())
+            assertTrue(fixture.client.flushBlocking(2.seconds))
+            assertEquals(1, fixture.payloads.size, "Failure paths must release the single in-flight permit without reporting cancellation")
+            assertEquals(java.io.IOException::class.java.name,
+                fixture.payloads.single().getAsJsonObject("details").getAsJsonObject("error")["className"].asString)
         }
     }
 

@@ -37,8 +37,10 @@ public class RaygunKtorReporter(
      * It can override the snapshotted request/time just like an ordinary core capture callback.
      *
      * Returns core admission, not remote acceptance. Ordinary reporting exceptions reject without
-     * replacing application response handling; JVM errors are not contained. Cancellation is
-     * rethrown and never reported. Cancellation after capture starts may race with admission:
+     * replacing application response handling; JVM errors are not contained. Supplied cancellation
+     * failures, caller-job cancellation and cancellation escaping core capture propagate. The core
+     * still contains projection/filter exceptions as rejection, including a filter's locally thrown
+     * cancellation while the caller job remains active. Cancellation can race with admission:
      * do not retry on cancellation assuming no report was admitted. Bounded concurrency does not
      * impose a hard deadline on application callbacks, throwable accessors, or disk I/O.
      */

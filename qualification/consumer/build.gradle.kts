@@ -27,13 +27,13 @@ dependencies {
 }
 application { mainClass.set("qualification.ConsumerKt") }
 
-val publishedSources by configurations.creating {
+val publishedSources = configurations.create("publishedSources") {
     isCanBeConsumed = false
     isTransitive = false
 }
 dependencies { add(publishedSources.name, "$sdk:sources@jar") }
 
-val verifyPublishedResolution by tasks.registering {
+val verifyPublishedResolution = tasks.register("verifyPublishedResolution") {
     doLast {
         val compile = configurations.compileClasspath.get()
         val runtime = configurations.runtimeClasspath.get()

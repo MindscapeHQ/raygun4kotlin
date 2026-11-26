@@ -14,7 +14,7 @@ version = "0.1.0-prototype"
 // One source for the distributed JAR version and the SDK version in report payloads.
 // Qualification publication coordinates remain a separate, deliberately local alias.
 val sdkIdentitySources = layout.buildDirectory.dir("generated/sources/sdkIdentity/kotlin")
-val generateSdkIdentity by tasks.registering {
+val generateSdkIdentity = tasks.register("generateSdkIdentity") {
     inputs.property("sdkVersion", project.version.toString())
     outputs.dir(sdkIdentitySources)
     doLast {

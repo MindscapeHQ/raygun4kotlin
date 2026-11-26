@@ -1,6 +1,6 @@
 # Raygun Crash Reporting for Kotlin
 
-An **unpublished JVM prototype**, built with Kotlin 2.4.21, Gradle 9.4.1 and a JDK 17 toolchain. No Java 8/11 compatibility layer, Android dependency, Kotlin Multiplatform module or mandatory coroutine runtime.
+An **unpublished JVM prototype**, built with Kotlin 2.4.21, Gradle 9.9.2 and a JDK 17 toolchain. No Java 8/11 compatibility layer, Android dependency, Kotlin Multiplatform module or mandatory coroutine runtime.
 
 The SDK implements manual and opt-in uncaught-exception reporting, bounded delivery/retries, declarative message/filename privacy and opt-in disk storage with startup replay. It represents the documented generic Crash Reporting ingestion fields. Local acceptance tests are **not** Raygun backend/grouping certification or a production-readiness claim.
 
@@ -115,6 +115,8 @@ The independent single-flight uncaught lane gives the predecessor handler up to 
 `flushBlocking` observes only admitted ordinary/replay events pending at entry, excluding future admissions, preparing calls and hook work. An empty flush succeeds; a second simultaneous nonempty flush returns false. A timeout does not cancel delivery. `close()` revokes admissions, restores its predecessor only if it still owns the default handler, requests cancellation and releases storage asynchronously. `awaitClosed(timeout)` observes SDK work/ownership completion after close; it returns false before close, on timeout/interruption or cleanup failure. Neither method recalls bytes already transmitted or certifies physical HTTP resource reclamation.
 
 ## Development status
+
+The wrapper pins security-patched Gradle 9.9.2. Verify its bootstrap JAR before executing it with `python3 qualification/rehearse-release.py --verify-wrapper-only`. Gradle 9.9.2 exceeds JetBrains' published fully supported Gradle ranges for the selected Kotlin plugins; local qualification records the combinations actually exercised, not an expanded vendor support promise. See the [build-tool review](docs/dependencies.md#build-tool-security-and-compatibility) for the security rationale and limits.
 
 Run `./qualification/qualify-local-artifact.sh` to publish the core and Ktor adapter to a dedicated directory under `build/`, inspect JAR/sources/POM/module metadata and JVM 17 bytecode, and compile/run isolated consumers through both module-metadata and POM-only resolution. The core consumer exercises Kotlin and Java; the adapter consumer runs a real CIO application and verifies its transitive core dependency and selected-error policy. It uses provisional local-only coordinates and loopback dummy ingestion, not `mavenLocal()` or external publication. Keep Gradle runs serialized with other work in this checkout.
 

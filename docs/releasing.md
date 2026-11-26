@@ -4,7 +4,7 @@ Use this procedure to prepare a reviewable local candidate. Local qualification 
 
 ## Prepare a revisioned candidate
 
-1. Install JDK 17, 21, and 25, Python 3, and Git. Gradle must discover all three JDKs; check `./gradlew -q javaToolchains`. The wrapper downloads the pinned build tools and dependencies. No Raygun credentials are required.
+1. Install JDK 17, 21, and 25, Python 3, and Git. Before executing Gradle, run `python3 qualification/rehearse-release.py --verify-wrapper-only` to check its pinned bootstrap JAR. Gradle must discover all three JDKs; check `./gradlew -q javaToolchains`. The wrapper downloads the checksum-pinned distribution and dependencies. No Raygun credentials are required. Review the [build-tool security and compatibility limits](dependencies.md#build-tool-security-and-compatibility), including the distinction between local qualification and JetBrains' fully supported Gradle ranges.
 2. Stop other builds and qualification commands using this checkout. The rehearsal serializes its own Gradle calls; it cannot coordinate an unrelated command you start separately.
 3. Commit the candidate and confirm `git status --short` is empty. The default rehearsal rejects a dirty worktree and rejects a candidate that changes during the run. `--allow-dirty` is only for development: it records source/diff hashes and labels success `LOCAL_PASS_DIRTY`, not a revision-qualified candidate.
 4. Preserve an earlier SDK JAR outside output directories that local publication replaces. Record the earlier source revision and build command. A baseline must genuinely precede the candidate, not be the replacement copied under another name.
@@ -35,7 +35,7 @@ The rehearsal performs these checks in order:
 
 Results go to `build/release-rehearsal/TIMESTAMP-REVISION/`. Inspect `manifest.json`, individual step logs, test XML, artifact/class hashes, and wire-fixture manifests together. `LOCAL_PASS` means those local checks completed for the recorded revision. A failed or interrupted run must not be presented as successful evidence; its manifest records failure when the process can finish cleanup. A forced process kill can leave incomplete output or a lock: confirm no process is active before removing a stale lock.
 
-The macOS/Linux [CI workflow](../.github/workflows/qualification.yml) runs the same rehearsal with all three installed JDKs and a pinned initial baseline. Actions are pinned to exact revisions and repository permissions are read-only; it defines no credentials, live mode, deploy, or external publication. Adding the workflow locally is not evidence that GitHub Actions has run. Review its actual results after an authorized push.
+The macOS/Linux [CI workflow](../.github/workflows/qualification.yml) verifies the wrapper JAR before any Gradle execution, then runs the same rehearsal with all three installed JDKs and a pinned initial baseline. Actions are pinned to exact revisions and repository permissions are read-only; it defines no credentials, live mode, deploy, or external publication. Adding the workflow locally is not evidence that GitHub Actions has run. Review its actual results after an authorized push.
 
 ## Qualify packaged desktop behavior separately
 

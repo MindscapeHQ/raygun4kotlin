@@ -14,7 +14,7 @@ dependencies {
 }
 application { mainClass.set("qualification.backend.BackendQualificationKt") }
 
-val verifyArtifact by tasks.registering {
+val verifyArtifact = tasks.register("verifyArtifact") {
     doLast {
         val repository = rootDir.resolve("../../build/qualification-repository").canonicalFile.toPath()
         for (configuration in listOf(configurations.compileClasspath.get(), configurations.runtimeClasspath.get())) {

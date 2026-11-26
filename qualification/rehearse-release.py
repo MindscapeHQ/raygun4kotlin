@@ -53,9 +53,18 @@ def verify_runtime(log, runtime):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--verify-wrapper-only", action="store_true", help="Verify the pinned bootstrap JAR without executing Gradle")
     parser.add_argument("--allow-dirty", action="store_true", help="Development only; result is explicitly LOCAL_PASS_DIRTY")
     parser.add_argument("--baseline-sdk-jar", type=Path, help="Earlier core JAR for unchanged-bytecode upgrade verification")
     args = parser.parse_args()
+    # Check before the first wrapper execution, including CI's initial-baseline build.
+    # https://services.gradle.org/distributions/gradle-9.9.2-wrapper.jar.sha256
+    wrapper_sha256 = hashlib.sha256((ROOT / "gradle/wrapper/gradle-wrapper.jar").read_bytes()).hexdigest()
+    if wrapper_sha256 != "621008afc4f5d59357fcf06ffa644dd5aade5e091bdc363742710445f73cdaf8":
+        parser.error("Wrapper JAR does not match the pinned official checksum; do not execute it")
+    print(f"PASS wrapper JAR: {wrapper_sha256}", flush=True)
+    if args.verify_wrapper_only:
+        return
     before = worktree()
     if before["status"] and not args.allow_dirty:
         parser.error("Commit the candidate first, or explicitly use --allow-dirty for development qualification")
@@ -76,6 +85,7 @@ def main():
     manifest = {
         "result": "INCOMPLETE", "startedAt": started.isoformat(), "candidate": before,
         "platform": platform.platform(), "python": sys.version, "steps": [], "tests": {},
+        "wrapperJarSha256": wrapper_sha256,
         "binaryUpgrade": "NOT_RUN: supply --baseline-sdk-jar",
         "externalGates": ["Raygun acceptance/routing/grouping NOT_RUN", "License/ownership/coordinates require owner decisions",
                           "No push, tag, signing, external publication, or release performed"],

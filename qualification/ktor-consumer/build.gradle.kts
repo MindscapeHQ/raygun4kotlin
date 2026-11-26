@@ -26,13 +26,13 @@ dependencies {
 }
 application { mainClass.set("qualification.ktor.ConsumerKt") }
 
-val publishedSources by configurations.creating {
+val publishedSources = configurations.create("publishedSources") {
     isCanBeConsumed = false
     isTransitive = false
 }
 dependencies { add(publishedSources.name, "$adapter:sources@jar") }
 
-val verifyPublishedResolution by tasks.registering {
+val verifyPublishedResolution = tasks.register("verifyPublishedResolution") {
     doLast {
         val repository = file(providers.gradleProperty("qualificationRepository").get()).canonicalFile.toPath()
         for (configuration in listOf(configurations.compileClasspath.get(), configurations.runtimeClasspath.get())) {

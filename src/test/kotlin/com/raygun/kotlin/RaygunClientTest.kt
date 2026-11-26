@@ -324,6 +324,25 @@ class RaygunClientTest {
         }
     }
 
+    @Test fun `diagnostic interruption cannot terminate retries or subsequent reporting`() {
+        Receiver { exchange, attempt -> exchange.sendResponseHeaders(if (attempt == 1) 503 else 202, -1) }.use { receiver ->
+            RaygunClient("dummy") {
+                endpoint = receiver.endpoint
+                onDiagnostic = { throw InterruptedException("diagnostic-only failure") }
+            }.use { client ->
+                assertEquals(CaptureResult.ACCEPTED, client.capture(IllegalStateException("retry")))
+                assertTrue(client.flushBlocking(5.seconds), "Diagnostic failure must not terminate delivery")
+                assertEquals(2, receiver.bodies.size)
+                assertContentEquals(receiver.bodies[0], receiver.bodies[1])
+                assertEquals(CaptureResult.ACCEPTED, client.capture(IllegalArgumentException("subsequent")))
+                assertTrue(client.flushBlocking(5.seconds))
+                assertEquals(3, receiver.bodies.size)
+                assertEquals(IllegalArgumentException::class.java.name,
+                    receiver.body(2).getAsJsonObject("details").getAsJsonObject("error")["className"].asString)
+            }
+        }
+    }
+
     @Test fun `closing during a blocked filter rejects its late result without storage or delivery`() {
         Receiver().use { receiver ->
             val entered = CountDownLatch(1)

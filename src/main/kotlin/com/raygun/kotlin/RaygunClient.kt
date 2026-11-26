@@ -412,7 +412,11 @@ public class RaygunClient private constructor(
         if (diagnosing.get() == true) return
         diagnosing.set(true)
         try { config.onDiagnostic?.invoke(message) }
-        catch (_: InterruptedException) { Thread.currentThread().interrupt() }
+        catch (_: InterruptedException) {
+            // Restore application-caller interruption without letting an application
+            // logging failure permanently stop the SDK's delivery or cleanup workers.
+            if (sdkWorker.get() != true) Thread.currentThread().interrupt()
+        }
         catch (_: Exception) { /* A diagnostic must not replace the report outcome. */ }
         finally { diagnosing.remove() }
     }

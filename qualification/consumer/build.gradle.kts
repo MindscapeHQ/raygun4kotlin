@@ -11,6 +11,12 @@ plugins {
 kotlin { jvmToolchain(17) }
 java { toolchain { languageVersion = JavaLanguageVersion.of(17) } }
 
+// Compile the exact documentation excerpts against artifacts, never SDK source.
+providers.gradleProperty("guideSources").orNull?.let { directory ->
+    kotlin.sourceSets.named("main") { kotlin.srcDir("$directory/kotlin") }
+    sourceSets.main { java.srcDir("$directory/java") }
+}
+
 val sdk = "local.raygun.qualification:raygun-kotlin-jvm:0.0.0-local"
 val baselineSdkJar = providers.gradleProperty("baselineSdkJar").map { file(it) }
 dependencies {

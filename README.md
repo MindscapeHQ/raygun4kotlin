@@ -24,6 +24,8 @@ All samples default to **local ingestion with a dummy key**, even if your enviro
 
 ## Use the SDK
 
+Start with the [core API and local installation guide](docs/guides/api.md), [operations and troubleshooting](docs/guides/operations.md), and [Ktor integration](docs/guides/ktor.md). These describe implemented behavior; historical design reports are not the API reference.
+
 The following configuration targets **real Raygun**, so use a dedicated test application and supply its ingestion key through your environment. No real delivery has been performed during prototype development.
 
 ```kotlin
@@ -114,7 +116,9 @@ The independent single-flight uncaught lane gives the predecessor handler up to 
 
 ## Development status
 
-Run `./qualification/qualify-local-artifact.sh` to publish to a dedicated directory under `build/`, inspect JAR/sources/POM/module metadata and JVM 17 bytecode, and compile/run isolated Kotlin and Java consumers through both module-metadata and POM-only resolution. It uses provisional local-only coordinates and loopback dummy ingestion, not `mavenLocal()` or external publication. Keep Gradle runs serialized with other work in this checkout.
+Run `./qualification/qualify-local-artifact.sh` to publish the core and Ktor adapter to a dedicated directory under `build/`, inspect JAR/sources/POM/module metadata and JVM 17 bytecode, and compile/run isolated consumers through both module-metadata and POM-only resolution. The core consumer exercises Kotlin and Java; the adapter consumer runs a real CIO application and verifies its transitive core dependency and selected-error policy. It uses provisional local-only coordinates and loopback dummy ingestion, not `mavenLocal()` or external publication. Keep Gradle runs serialized with other work in this checkout.
+
+After local publication, `python3 qualification/check-documentation.py` checks maintained local links and compiles the complete guide examples against those artifacts. It does not run the example functions or treat API signatures/Gradle fragments as application sources.
 
 The isolated consumer defaults to Kotlin 2.4.21. After local publication, select a different consumer compiler without changing the SDK producer:
 

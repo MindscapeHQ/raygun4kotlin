@@ -42,11 +42,11 @@ The user authorizes local commits of coherent, verified work. No pushes, tags, r
 
 ### 4. Documentation and samples
 
-- [ ] Installation and quickstart use actual local candidate artifacts and distinguish provisional from approved coordinates.
-- [ ] Document configuration, reporting/error/context fields, filtering, privacy defaults, retry/status behavior, persistence/consent, and shutdown.
+- [x] Installation and quickstart use actual local candidate artifacts and distinguish provisional from approved coordinates.
+- [x] Document configuration, reporting/error/context fields, filtering, privacy defaults, retry/status behavior, persistence/consent, and shutdown.
 - [x] Document Ktor integration, reporting ownership, bounded request context, cancellation, and blocking-work placement.
-- [ ] Provide troubleshooting and supported-platform/dependency limits, including diagnostics and known loss/duplicate behavior.
-- [ ] Exercise documented commands and compile representative API examples; check local documentation links.
+- [x] Provide troubleshooting and supported-platform/dependency limits, including diagnostics and known loss/duplicate behavior.
+- [x] Exercise documented commands and compile representative API examples; check local documentation links.
 - [ ] Prepare candidate release notes and a human release procedure, without tagging or publishing.
 
 ### 5. Final local release rehearsal
@@ -73,5 +73,6 @@ Only executed work belongs here. Elapsed time and scheduled wake-ups do not cert
 | 09:59 | Applied `testJava` to all test projects and added actual runtime/vendor/path logging. `-PtestJava=21 :test :samples:ktor-server:test --rerun-tasks` passes 52 + 2 tests on the stamped JBR 21 runtime. Added explicit wrapper/script line-ending policy. | Verified local build infrastructure; no external CI or ingestion. |
 | 10:08 | Reproduced diagnostic interruption terminating retries; fixed isolation on SDK workers while preserving application interruption. Fresh JDK 17 suite passes 53 core tests; initial adapter suite passes 4 real-engine tests. | Core regression/fix is a separate local change; integration work remains in progress. |
 | 10:14 | Separate Ktor adapter and updated sample pass 4 + 2 tests on both JDK 17 and 21; 53 core tests also pass on 21. `qualification/qualify-local-artifact.sh` verifies both JARs/sources, exact metadata dependency boundaries and target-17 bytecode, then passes four isolated consumer runs (core Kotlin/Java and real-CIO adapter, module and POM modes). | Logs: `rc-core-ktor-jdk21.log`, `rc-ktor-sample-jdk17.log`, `rc-core-ktor-artifacts.log`. Local artifacts only; live backend and final-candidate gates remain open. |
+| 10:19 | Added source-derived API/install and operations guides, linked the Ktor guide, and compiled all 7 complete Kotlin/Java guide examples against actual local artifacts. Local-link/heading checks pass; API declarations and Gradle fragments are explicitly reference-only. The documented CLI command admits and flushes one dummy loopback report. | Logs: `rc-documentation.log`, `rc-docs-cli.log`. Snippet compilation does not execute the guide functions or prove live acceptance. |
 
 The [backend-provider comparison](reports/Backend%20provider%20comparison.md) explains why qualification, one maintained integration, and release ownership take priority over copying every feature from other providers. Historical research and reports remain evidence at their recorded checkpoints, not a current release-status checklist.

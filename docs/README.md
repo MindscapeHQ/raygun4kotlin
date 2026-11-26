@@ -1,20 +1,43 @@
-# Kotlin Crash Reporting prototype and architecture
+# Kotlin/JVM Crash Reporting documentation
 
-This repository contains a Kotlin/JVM Crash Reporting SDK prototype, runnable CLI/server/Swing samples, and its architecture research. The prototype is not a qualified release or a verified Raygun service integration.
+This repository contains an unpublished Kotlin/JVM Crash Reporting core, local samples and qualification tools, and the research behind its design. The local prototype is not an approved release or a verified Raygun service integration. There are no approved release coordinates or license.
+
+## Use the core
+
+Start with the guides for implemented behavior, not proposed APIs in historical reports. All example delivery must remain local unless you separately authorize a live test with a dedicated Raygun application.
+
+| Goal | Read |
+| --- | --- |
+| Create a client and capture an error | [Core API and usage](guides/api.md): factory, builder defaults, results, context, typed fields, filtering, ownership, lifecycle, and focused Kotlin/Java examples. |
+| Operate reporting safely | [Core operations](guides/operations.md): admission versus delivery, retry/status behavior, flush/close, exception boundaries, privacy/consent, plaintext persistence, diagnostics, and troubleshooting. |
+| Report selected Ktor failures | [Ktor integration](guides/ktor.md): local installation, application-owned `StatusPages` policy, bounded off-request capture, context, cancellation, and shutdown. |
+| Run local CLI, server, Ktor, or Swing examples | [Sample instructions](../samples/README.md). Samples default to dummy-key loopback ingestion; live examples require explicit opt-in. Ktor integration documentation is separate from these core guides. |
+| Resolve an actual local artifact rather than SDK source | [Local artifact qualification](../README.md#development-status), [qualification script](../qualification/qualify-local-artifact.sh), and [isolated consumer](../qualification/consumer/). Coordinates are provisional and local-only, not a published installation contract. |
+| Check independently asserted local payloads | [Backend qualification consumer](../qualification/backend/README.md). It has no live mode and does not prove Raygun acceptance/grouping. |
+
+The core implements manual and opt-in JVM default-uncaught-handler reporting, explicit bounded context, managed asynchronous delivery, opt-in bounded restart persistence, and application-owned shutdown. JVM target 17, built-in HTTP, and internal Gson keep mandatory framework/coroutine dependencies out of the core. Ktor adapter work is separately packaged; do not infer adapter capabilities from the core guides. Java 8/11, Android, KMP, native faults, and universal coroutine observation are outside this candidate.
+
+Persistence replays on construction, before any manual capture. Decide consent first. Stored JSON is plaintext; capture may perform synchronous disk I/O, so keep it off UI/event-loop threads. Admission is not remote acceptance. No universal interception, power-loss durability, or physical HTTP cleanup guarantee is established.
+
+## Develop and qualify the candidate
+
+The [release-candidate checklist](release-candidate.md) is the working status and evidence record for the **eight-hour local effort on November 26, 2026, 09:54–17:54 UTC**, from baseline commit `da21a67`. This authorization supersedes the earlier six-hour pass and no-commits statements. Coherent, verified local commits are permitted; pushes, tags, releases, external publication, and live Raygun requests are not. Raygun access is expected after this block. Elapsed time or scheduled checkpoints do not certify active engineering time or release readiness.
+
+Use `python3 qualification/check-documentation.py` to check local links and compile the complete Kotlin/Java guide examples against locally published artifacts. Signature-only listings and Gradle dependency fragments are identified separately, not passed off as executable application examples. This command compiles examples; it does not run their functions or contact Raygun. First generate the artifacts with `qualification/qualify-local-artifact.sh`. Coordinate serialized Gradle/qualification runs with other work in the checkout.
+
+Use the checklist's revisioned evidence for candidate status, the [root development overview](../README.md#development-status) for qualification commands and runtime caveats, and the [core sources](../src/main/kotlin/com/raygun/kotlin/) and [tests](../src/test/kotlin/com/raygun/kotlin/) for implementation details. Build/compiler/runtime floors do not establish support for every compatible-looking version.
+
+The [requirements](requirements.md) record product scope. [Prototype implementation findings](reports/Prototype%20implementation%20findings.md) preserve observations and milestones at their recorded checkpoints; they are not final-candidate certification. The [backend-provider comparison](reports/Backend%20provider%20comparison.md) explains release ownership and qualification priorities. [Prototype API coverage](research_notes/Kotlin%20crash%20reporting%20architecture/prototype-api-coverage.md) separates generic ingestion fields from management, symbols, and minidump contracts.
+
+Real backend acceptance/routing/grouping, approved coordinates, license/notices, maintainers, supported versions, and publication need separate evidence and owner decisions. Completing local checks does not close those gates.
 
 ## Start with the working proposal
 
-Read [Start Kotlin crash reporting with JVM](reports/Kotlin%20crash%20reporting%20architecture.md) for the recommendation, proposed API, payload and delivery contract, target boundaries, phased implementation plan, acceptance matrix, and decision log.
-
-**Status: authorized prototype build and plan iteration, not launch.** Start with [Prototype implementation findings](reports/Prototype%20implementation%20findings.md) for implemented behavior, local observations, gaps, and the next evidence-based milestones. Read the [requirements](requirements.md) for the updated scope and the [sample guide](../samples/README.md) to run the applications safely against local ingestion.
-
-Confirmed scope is **modern Kotlin/JVM, manual and opt-in unhandled reporting, full generic crash-ingestion field coverage, SDK-owned offline/restart persistence, and repository samples**. Java 8/11 compatibility and KMP are not required. The build uses Kotlin/KGP 2.4.21, Gradle 9.4.1, explicit API mode and JVM target 17. The SDK suite passes on JDK 17/21, isolated local Kotlin/Java consumers pass, and the Ktor CIO sample has actual-engine ownership/shutdown controls. See the findings report for current counts and boundaries. Older-compiler support is unqualified. Built-in HTTP and internal Gson require no coroutine runtime; Ktor/coroutines belong only to the sample. Persistence is opt-in and bounded; capture can perform synchronous disk I/O, so keep it off UI/event-loop threads. No universal interception, power-loss durability, or physical cleanup guarantee is established.
-
-The latest instruction authorizes a six-hour build pass starting at `2026-11-26T03:36:26Z`, superseding stopping at the earlier 1.5-hour prototype milestone. This pass is in progress; elapsed time or scheduled checkpoints do not certify six active hours. Earlier forecasts and authorization-only recommendations in research/audits are historical inputs, not the current execution plan. No live Raygun requests, external publication, or commits are claimed.
+Read [Start Kotlin crash reporting with JVM](reports/Kotlin%20crash%20reporting%20architecture.md) for design rationale, proposed APIs, target boundaries, phased implementation, acceptance matrix, and decision log. The proposal includes historical release contracts; use the core guides and final candidate source for implemented behavior and the release-candidate checklist for release status.
 
 ## Navigate the proposal
 
-The architecture below retains proposed release contracts as well as implemented concepts. The prototype now implements manual filtering, owned immutable events, context/error replacement and typed environment input. The findings report takes precedence for implementation status. Desktop user defaults are fixed-account: per-event clear does not clear hook defaults. Privacy controls omit configured fields, not arbitrary sensitive content.
+The architecture below retains proposed release contracts as well as implemented concepts. The core implements manual filtering, owned immutable events, context/error replacement, and typed environment input. Per-event identity clearing does not clear hook defaults. Privacy controls omit configured fields, not arbitrary sensitive content. The links remain available to explain design decisions, not to replace the API reference.
 
 - [Runtime choice and reuse gate](reports/Kotlin%20crash%20reporting%20architecture.md#one-jvm-product-keeps-the-first-commitment-testable)
 - [Provisional JVM/toolchain baseline](reports/Kotlin%20crash%20reporting%20architecture.md#provisional-jvm-baseline)

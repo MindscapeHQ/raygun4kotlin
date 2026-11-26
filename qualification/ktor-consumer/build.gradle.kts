@@ -11,6 +11,10 @@ plugins {
 
 kotlin { jvmToolchain(17) }
 
+providers.gradleProperty("guideSources").orNull?.let { directory ->
+    kotlin.sourceSets.named("main") { kotlin.srcDir("$directory/kotlin") }
+}
+
 val adapter = "local.raygun.qualification:raygun-kotlin-ktor:0.0.0-local"
 dependencies {
     // Deliberately no direct core dependency: the adapter must expose its public types.

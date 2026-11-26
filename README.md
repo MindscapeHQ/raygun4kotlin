@@ -120,6 +120,8 @@ Run `./qualification/qualify-local-artifact.sh` to publish the core and Ktor ada
 
 After local publication, `python3 qualification/check-documentation.py` checks maintained local links and compiles the complete guide examples against those artifacts. It does not run the example functions or treat API signatures/Gradle fragments as application sources.
 
+The root build version generates the SDK identity in `details.client.version` and the core/adapter JAR manifests. The local Maven alias `0.0.0-local` is qualification-only, not that identity or a release version. `ClientBuilder.release` is your application's version in `details.version`, not the SDK's version.
+
 The isolated consumer defaults to Kotlin 2.4.21. After local publication, select a different consumer compiler without changing the SDK producer:
 
 ```sh copy Copy Consumer Check

@@ -53,6 +53,9 @@ def verify(artifact, pom_dependencies, api_dependencies, runtime_dependencies, s
                             f"Wrong {algorithm}: {entry['url']}")
 
     with ZipFile(str(base) + ".jar") as jar:
+        manifest = jar.read("META-INF/MANIFEST.MF").decode("utf-8")
+        require("Implementation-Version: 0.1.0-prototype\r\n" in manifest,
+                f"Missing candidate SDK version in {artifact} manifest")
         classes = [name for name in jar.namelist() if name.endswith(".class")]
         require(bool(classes), "Published JAR contains no classes")
         require(required_class in classes, f"Missing class: {required_class}")
@@ -77,7 +80,7 @@ def main():
            {stdlib: ("2.4.21", "compile"), gson: ("2.14.0", "runtime")},
            {stdlib: "2.4.21"}, {stdlib: "2.4.21", gson: "2.14.0"},
            [f"com/raygun/kotlin/{name}.kt" for name in
-            ("RaygunClient", "Configuration", "Payload", "Spool", "ManualEvent", "Environment")],
+            ("RaygunClient", "Configuration", "Payload", "Spool", "ManualEvent", "Environment", "SdkIdentity")],
            "com/raygun/kotlin/RaygunClient.class")
     adapter_api = {core: "0.0.0-local", ktor: "3.6.2", stdlib: "2.4.21"}
     verify("raygun-kotlin-ktor",

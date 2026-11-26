@@ -124,7 +124,7 @@ internal class Payload(
         release?.let { details.addProperty("version", it) }
         details.add("client", JsonObject().apply {
             addProperty("name", "raygun4Kotlin")
-            addProperty("version", "0.1.0-prototype")
+            addProperty("version", SDK_VERSION)
             addProperty("clientUrl", "https://github.com/MindscapeHQ/raygun4Kotlin")
         })
         val root = JsonObject().apply {

@@ -20,7 +20,7 @@ The user authorizes local commits of coherent, verified work. No pushes, tags, r
 - [x] Rerun the existing core and Ktor sample tests on JDK 17; baseline command completed successfully, with all tasks executed. Log: `.amp/in/artifacts/rc-baseline-jdk17.log`.
 - [x] Rerun and stamp JDK 21 test provenance, counts, and outcomes: 52 SDK and 2 Ktor sample tests, zero failures/errors/skips. Both tasks log JBR `21.0.11+10-b1163.116` and the selected installation. Log: `.amp/in/artifacts/rc-baseline-jdk21.log`.
 - [x] Resolve the confirmed Oracle core finding: a diagnostic `InterruptedException` no longer stops the sender. The new regression fails before the fix and passes afterward; the JDK 17 core suite passes 53 tests. Existing application-caller interruption restoration remains covered. Logs: `.amp/in/artifacts/rc-diagnostic-interruption-before.log` and `rc-diagnostics-ktor-jdk17.log`.
-- [ ] Confirm privacy, corruption/retention/capacity, retry/status, unhandled ownership, and shutdown contracts through the final candidate's public behavior.
+- [x] Confirm privacy, corruption/retention/capacity, retry/status, unhandled ownership, and shutdown contracts through the qualified public-behavior cases. Clean `373c159` passes 54 core tests plus the adapter/sample checks on JDK 17/21/25 on macOS ARM64 and emulated Linux x86-64; its SDK artifacts are unchanged from code revision `5566dfb`. The finite context and persistence checks below supplement this evidence, not universal reliability or live-service qualification.
 
 ### 2. Maintained Ktor integration
 
@@ -52,7 +52,7 @@ The user authorizes local commits of coherent, verified work. No pushes, tags, r
 ### 5. Final local release rehearsal
 
 - [ ] Run the complete local qualification from a clean, revisioned candidate; preserve actual commands and runtime stamps.
-- [ ] Review final public APIs, dependency graph, packaging, operational/privacy contracts, and documentation together.
+- [x] Review public APIs, dependency graph, packaging, operational/privacy contracts, and documentation together at `ca06f80`, with SDK artifacts unchanged from `5566dfb`. Factory/defaults, DTOs/snapshots, merge/replacement/validation, capture/filter/cancellation, replay/purge, shutdown ownership, and core/Ktor dependency boundaries match the maintained guides in the reviewed cases. This source/evidence review does not close the separate endurance, final-candidate, backend, or release-owner gates.
 - [ ] Record exact commits, executed checks, limitations, and an explicit local go/no-go assessment.
 
 ## After the work block: external gates

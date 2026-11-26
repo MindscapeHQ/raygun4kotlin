@@ -59,7 +59,7 @@ If 18081 is also occupied, let the operating system choose an unused port:
 
 Use the port in the printed `Sample listening on` URL for requests. `--port=NUMBER` accepts 0–65535 and defaults to 18081. The listener always binds to `127.0.0.1`. The shutdown hook stops the server, flushes, closes the SDK, and waits up to three seconds for SDK ownership release before closing dummy ingestion. Flush and ownership release are reported separately.
 
-Run `./gradlew :samples:server:test --rerun-tasks` for the two local checks: invalid options fail before starting resources, and a real child JVM on an ephemeral port preserves health/error/method/path responses, admits one synthetic event, then flushes, releases SDK ownership, closes its listener, and exits on SIGTERM. A synthetic key in the child environment must remain unused and absent from output without `--live`. These are macOS/Linux process and dummy-ingestion checks, not real Raygun or Windows evidence. The release rehearsal runs them on both JDK 17 and 21.
+Run `./gradlew :samples:server:test --rerun-tasks` for the two local checks: invalid options fail before starting resources, and a real child JVM on an ephemeral port preserves health/error/method/path responses, admits one synthetic event, then flushes, releases SDK ownership, closes its listener, and exits on SIGTERM. A synthetic key in the child environment must remain unused and absent from output without `--live`. These are macOS/Linux process and dummy-ingestion checks, not real Raygun or Windows evidence. The release rehearsal runs them on JDK 17, 21, and 25.
 
 ## Run the Ktor server
 

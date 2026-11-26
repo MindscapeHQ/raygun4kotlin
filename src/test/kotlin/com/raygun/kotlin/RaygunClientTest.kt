@@ -62,6 +62,7 @@ class RaygunClientTest {
                     request = RequestData("example.invalid", "/orders", "POST", "192.0.2.1",
                         mapOf("page" to "2"), mapOf("accepted" to true), mapOf("Content-Type" to "application/x-www-form-urlencoded"))
                     responseStatusCode = 500
+                    responseStatusDescription = "Internal Server Error"
                     breadcrumbs = listOf(Breadcrumb(at, "Info", "manual", "sample", "opened", "View", "open", 19, mapOf("count" to 2)))
                     environment = EnvironmentData(
                         processorCount = 8, osVersion = "test", windowBoundsWidth = 800,
@@ -100,7 +101,7 @@ class RaygunClientTest {
                         "request":{"hostName":"example.invalid","url":"/orders","httpMethod":"POST",
                             "iPAddress":"192.0.2.1","queryString":{"page":"2"},"form":{"accepted":true},
                             "headers":{"Content-Type":"application/x-www-form-urlencoded"}},
-                        "response":{"statusCode":500},
+                        "response":{"statusCode":500,"statusDescription":"Internal Server Error"},
                         "user":{"identifier":"account","isAnonymous":false,"email":"sample@example.invalid",
                             "fullName":"Test User","firstName":"Test","uuid":"explicit-device"},
                         "breadcrumbs":[{"timeStamp":${at.toEpochMilli()},"level":"Info","type":"manual",
@@ -119,6 +120,52 @@ class RaygunClientTest {
                     }
                 }"""), receiver.body())
                 assertEquals(listOf("dummy-key"), receiver.keys.toList())
+            }
+        }
+    }
+
+    @Test fun `response context inherits or replaces as one object and filters can remove it`() {
+        Receiver().use { receiver ->
+            val snapshots = mutableListOf<Pair<Int?, String?>>()
+            RaygunClient("dummy") {
+                endpoint = receiver.endpoint
+                defaultContext { responseStatusCode = 503; responseStatusDescription = "Default unavailable" }
+                beforeManualSend = { event ->
+                    val replacement = when (event.error.message) {
+                        "clear" -> event.withContext {}
+                        "replace" -> event.withContext { responseStatusDescription = "Replacement 雪😀" }
+                        else -> event
+                    }
+                    snapshots.add(replacement.context.responseStatusCode to replacement.context.responseStatusDescription)
+                    replacement
+                }
+            }.use { client ->
+                assertEquals(CaptureResult.ACCEPTED, client.capture(Exception("inherit")))
+                assertEquals(CaptureResult.ACCEPTED, client.capture(Exception("nulls")) {
+                    responseStatusCode = null; responseStatusDescription = null
+                })
+                assertEquals(CaptureResult.ACCEPTED, client.capture(Exception("code")) { responseStatusCode = 418 })
+                assertEquals(CaptureResult.ACCEPTED, client.capture(Exception("description")) {
+                    responseStatusDescription = "Description only"
+                })
+                assertEquals(CaptureResult.ACCEPTED, client.capture(Exception("both")) {
+                    responseStatusCode = 404; responseStatusDescription = "Not Found"
+                })
+                assertEquals(CaptureResult.ACCEPTED, client.capture(Exception("clear")))
+                assertEquals(CaptureResult.ACCEPTED, client.capture(Exception("replace")))
+                assertTrue(client.flushBlocking(5.seconds))
+                assertEquals(listOf(
+                    503 to "Default unavailable", 503 to "Default unavailable", 418 to null,
+                    null to "Description only", 404 to "Not Found", null to null, null to "Replacement 雪😀",
+                ), snapshots)
+                val expected = listOf(
+                    """{"statusCode":503,"statusDescription":"Default unavailable"}""",
+                    """{"statusCode":503,"statusDescription":"Default unavailable"}""",
+                    """{"statusCode":418}""", """{"statusDescription":"Description only"}""",
+                    """{"statusCode":404,"statusDescription":"Not Found"}""",
+                    null, """{"statusDescription":"Replacement 雪😀"}""",
+                ).map { it?.let(JsonParser::parseString) }
+                assertEquals(expected, receiver.bodies.indices.map { receiver.body(it).getAsJsonObject("details")["response"] })
             }
         }
     }

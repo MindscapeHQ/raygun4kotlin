@@ -87,7 +87,7 @@ private fun verify(root: JsonNode, f: Fixture, before: Instant, after: Instant) 
                 "request":{"hostName":"example.invalid","url":"/synthetic-import","httpMethod":"POST",
                     "iPAddress":"192.0.2.42","queryString":{"page":"3"},"form":{"accepted":true,"name":"synthetic"},
                     "headers":{"Content-Type":"application/x-www-form-urlencoded"}},
-                "response":{"statusCode":422},
+                "response":{"statusCode":422,"statusDescription":"Unprocessable Content"},
                 "user":{"identifier":"synthetic-user-42","isAnonymous":false,"email":"synthetic@example.invalid",
                     "fullName":"Synthetic User","firstName":"Synthetic","uuid":"synthetic-device"},
                 "breadcrumbs":[{"timeStamp":${TIME.toEpochMilli()},"level":"Info","type":"manual",
@@ -243,6 +243,7 @@ fun main(args: Array<String>) {
                                 environment = EnvironmentData(processorCount = 2, browserWidth = 640, utcOffset = -3.5)
                                 breadcrumbs = listOf(Breadcrumb(timeStamp = TIME, message = "synthetic-start"))
                                 if (f.fullContext) {
+                                    responseStatusDescription = "Unprocessable Content"
                                     user = RaygunUser("synthetic-user-42", false, "synthetic@example.invalid",
                                         "Synthetic User", "Synthetic", "synthetic-device")
                                     request = RequestData("example.invalid", "/synthetic-import", "POST", "192.0.2.42",

@@ -61,6 +61,7 @@ public class ReportSnapshot private constructor(private val details: JsonObject)
     public val groupingKey: String? get() = details.string("groupingKey")
     public val machineName: String? get() = details.string("machineName")
     public val responseStatusCode: Int? get() = details.getAsJsonObject("response")?.get("statusCode")?.asInt
+    public val responseStatusDescription: String? get() = details.getAsJsonObject("response")?.string("statusDescription")
     public val request: RequestData? get() = details.getAsJsonObject("request")?.let {
         RequestData(it.string("hostName"), it.string("url"), it.string("httpMethod"), it.string("iPAddress"),
             snapshotObject(it.getAsJsonObject("queryString")), snapshotObject(it.getAsJsonObject("form")),

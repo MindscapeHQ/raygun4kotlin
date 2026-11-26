@@ -153,9 +153,14 @@ internal class Payload(
         add("data", json(value.errorData))
         value.groupingKey?.let { require(it.length in 1..100); addProperty("groupingKey", it) }
         field("machineName", value.machineName)
-        value.responseStatusCode?.let { status ->
-            require(status in 100..599)
-            add("response", JsonObject().apply { addProperty("statusCode", status) })
+        if (value.responseStatusCode != null || value.responseStatusDescription != null) {
+            add("response", JsonObject().apply {
+                value.responseStatusCode?.let { status ->
+                    require(status in 100..599)
+                    addProperty("statusCode", status)
+                }
+                field("statusDescription", value.responseStatusDescription)
+            })
         }
         value.request?.let { r -> add("request", JsonObject().apply {
             val contentType = (r.headers.entries.firstOrNull { it.key.equals("Content-Type", ignoreCase = true) }?.value as? String)

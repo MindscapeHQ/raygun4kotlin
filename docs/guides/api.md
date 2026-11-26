@@ -183,12 +183,15 @@ The initial builder values are null or empty:
 | `groupingKey` | `String? = null` | Non-null overrides inherited key; requires 1–100 UTF-16 code units. Backend grouping effects require qualification. |
 | `machineName` | `String? = null` | Non-null replaces inherited value. Does not inspect the host. |
 | `request` | `RequestData? = null` | Non-null replaces the whole inherited request, not individual fields. |
-| `responseStatusCode` | `Int? = null` | Non-null replaces inherited response status; must be 100–599. Maps to `details.response.statusCode`. |
+| `responseStatusCode` | `Int? = null` | Must be 100–599. Maps to `details.response.statusCode`; see whole-response replacement below. |
+| `responseStatusDescription` | `String? = null` | Explicit text for `details.response.statusDescription`, bounded like other context strings. See whole-response replacement below. |
 | `environment` | `EnvironmentData? = null` | Non-null replaces the whole inherited environment, not individual fields. |
 | `breadcrumbs` | `List<Breadcrumb> = emptyList()` | Nonempty list replaces defaults; lists are not appended together. |
 | `occurredOn` | `Instant? = null` | Per-report timestamp, otherwise capture time in UTC. `defaultContext.occurredOn` is not used as a timestamp default. |
 
 Map merging is **shallow**, not recursive. An empty report map does not remove default keys. For inherited optional fields other than user identity, assigning null means inherit, not clear. The occurrence timestamp follows its separate rule in the table. Empty report breadcrumbs do not clear inherited breadcrumbs. An environment with no supplied fields also does not clear a default environment. To remove optional context, return a `withContext` replacement from the manual filter; it starts without defaults.
+
+The two response properties form one optional response object. Supplying either property replaces the **whole** default response, so a report-specific code cannot retain a misleading default description. Supply both when both apply. Leaving both null inherits the default object; `withContext {}` removes it. Description-only context is accepted locally without inventing a status code. Neither property is derived from the ingestion response or proves that your application's response reached its caller. The description appears in Raygun's [troubleshooting example](https://raygun.com/documentation/product-guides/crash-reporting/troubleshooting/#send-test-crash-report), not the main API example; its backend consumption/display and description-only acceptance still require service qualification.
 
 For user identity, the final assignment wins. `user = RaygunUser(...)` replaces an inherited user, including fields such as email. A subsequent `userId = "other-id"` removes those extra fields. Either `userId = null` or `user = null` clears all inherited identity for that event only. It does not alter defaults used for uncaught events or future manual captures. Avoid request-specific identity in application-wide defaults.
 
@@ -208,6 +211,7 @@ fun reportOperation(client: RaygunClient, error: Throwable) = client.capture(err
     errorData = mapOf("category" to "example")
     request = RequestData(httpMethod = "POST", url = "/example-operation")
     responseStatusCode = 500
+    responseStatusDescription = "Internal Server Error"
     breadcrumbs = listOf(Breadcrumb(category = "operation", message = "Validation started"))
     environment = EnvironmentData(architecture = "example-architecture", utcOffset = -3.5)
 }
@@ -315,7 +319,7 @@ The two replacement methods return new events; they do not mutate the input:
 - `withError(error: ErrorInfo): ManualEvent` replaces the explicit error, preserving occurrence time and explicit context. Existing context-contributed outer error data is applied over the replacement's own data.
 - `withContext(configure: ReportContext.() -> Unit): ManualEvent` replaces optional context **without merging defaults**. Unspecified user, tags, custom data, request, response, environment, breadcrumbs, grouping key, and machine name are removed. The error, application version, and SDK identity remain. Explicit per-error data survives; prior context-contributed `errorData` is removed unless supplied again. If a context key had hidden an explicit error-data key, removing context data reveals the explicit value. A supplied `occurredOn` replaces the original; omission preserves the original timestamp.
 
-`ReportSnapshot` exposes read-only `tags: List<String>`, `customData: Map<String, Any?>`, `user: RaygunUser?`, `groupingKey: String?`, `machineName: String?`, `responseStatusCode: Int?`, `request: RequestData?`, `environment: Map<String, Any?>`, and `breadcrumbs: List<Breadcrumb>`. Its environment uses wire keys, not an `EnvironmentData` object. There is no `errorData` property: inspect the combined outer `event.error.data`. There is no snapshot `userId` convenience property; use `snapshot.user?.identifier`.
+`ReportSnapshot` exposes read-only `tags: List<String>`, `customData: Map<String, Any?>`, `user: RaygunUser?`, `groupingKey: String?`, `machineName: String?`, `responseStatusCode: Int?`, `responseStatusDescription: String?`, `request: RequestData?`, `environment: Map<String, Any?>`, and `breadcrumbs: List<Breadcrumb>`. Its environment uses wire keys, not an `EnvironmentData` object. There is no `errorData` property: inspect the combined outer `event.error.data`. There is no snapshot `userId` convenience property; use `snapshot.user?.identifier`.
 
 Snapshot containers, including nested maps/lists and error data/frames, cannot mutate the event. Retaining an event retains its owned JSON and privacy flags, not the client, default builders, callbacks, or the original exception. The receiving client reapplies its message/filename privacy policy and validates the final byte budget before admission. A replacement cannot opt out of that policy.
 

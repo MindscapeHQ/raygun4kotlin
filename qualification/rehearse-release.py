@@ -114,7 +114,7 @@ def main():
     try:
         execute("toolchain", [ROOT / "gradlew", "--version"])
         test_projects = {
-            "core": ("", ":test", 53), "ktor": ("integrations/ktor", ":integrations:ktor:test", 5),
+            "core": ("", ":test", 54), "ktor": ("integrations/ktor", ":integrations:ktor:test", 5),
             "ktor-sample": ("samples/ktor-server", ":samples:ktor-server:test", 2),
             "jdk-server-sample": ("samples/server", ":samples:server:test", 2),
         }

@@ -38,6 +38,8 @@ public class ReportContext internal constructor() {
     public var machineName: String? = null
     public var request: RequestData? = null
     public var responseStatusCode: Int? = null
+    /** Explicit response context, not a description of the ingestion outcome. */
+    public var responseStatusDescription: String? = null
     /** Explicit typed environment fields; no automatic host/device collection. */
     public var environment: EnvironmentData? = null
     public var breadcrumbs: List<Breadcrumb> = emptyList()

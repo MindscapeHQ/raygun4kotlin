@@ -67,7 +67,7 @@ actual capture window. There are twelve manual fixtures and one optional hook fi
 | `no-frames` | Truthful empty `stackTrace`, no fabricated location. |
 | `unknown-line` | Raw JVM line -1 maps to omitted `lineNumber`, not a sentinel or invented zero. |
 | `safe-context` | Explicit tags, synthetic user, Unicode/escaped custom data, error data, machine, request, response, environment and breadcrumb. |
-| `all-fields-form` | Complete independently asserted JSON envelope: explicit errors/causes/columns, all six user fields, full form request, all nine breadcrumb fields and all 28 environment fields. Raw-body and grouping alternatives remain separate fixtures. |
+| `all-fields-form` | Complete independently asserted JSON envelope: explicit errors/causes/columns, all six user fields, full form request, response code/description, all nine breadcrumb fields and all 28 environment fields. Raw-body and grouping alternatives remain separate fixtures. |
 | `custom-group-a`, `custom-group-b` | Same bounded explicit key across changed type/site; separate controls, never default-hasher evidence. |
 | `default-handler` (opt-in) | One child thread throws, predecessor delegates once, handler ownership restores; no process-fatal claim. |
 
@@ -88,7 +88,8 @@ Each client closes and must confirm SDK cleanup. The runner does not enable pers
 implement retry loops, alter SDK retry policy, or log headers/body/credentials. This is a
 targeted fixture set: full main-reference field representation does not establish every
 value, boundary, retry, transport, lifecycle race or platform. Use the SDK test suite for
-those local checks. Troubleshooting-only `response.statusDescription` remains unsupported.
+those local checks. The additional `response.statusDescription` from Raygun's troubleshooting
+example is represented and asserted locally; backend consumption/display is not established.
 
 ## Credential and approval boundary
 

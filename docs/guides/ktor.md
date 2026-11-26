@@ -81,6 +81,8 @@ The callback supports the same fields and merge/clear rules as [manual capture](
 - Cancellation after synchronous capture begins may race with admission. A cancelled caller may receive no result even though the core admitted a report. Do not retry assuming cancellation means nothing happened.
 - The reporter owns no detached coroutine scope or executor. It adds no shutdown hook and does not close the client. A bounded number of captures is not a hard capture-time deadline: user filters, throwable accessors, or filesystem calls can still block.
 
+Background jobs are separate reporting boundaries from requests. Do not retain an `ApplicationCall` to report a later job failure. Select a job owner and use the core directly with explicitly owned context; `StatusPages` is not a global coroutine observer. The [core coroutine boundary guide](operations.md#coroutine-failures-need-a-reporting-owner) distinguishes supervised `launch`, retained `async`, structured child propagation, explicit handlers and cancellation.
+
 ## Shut down in order
 
 The application owns the server and client lifetimes:
@@ -99,6 +101,7 @@ Run serially from the repository root:
 ```sh
 ./gradlew -PtestJava=17 :integrations:ktor:test :samples:ktor-server:test --rerun-tasks
 ./gradlew -PtestJava=21 :integrations:ktor:test :samples:ktor-server:test --rerun-tasks
+./gradlew -PtestJava=25 :integrations:ktor:test :samples:ktor-server:test --rerun-tasks
 ```
 
-The adapter tests use real CIO listeners. They cover response policy, original causes/frames, twelve concurrent explicit identities without cross-request bleed, omission of automatic sensitive request context, bounded rejection, capture away from a dedicated single-thread request executor, callback failure, and cancellation racing with admission. The sample additionally exercises expected/recovered/child-cancelled controls and SIGTERM shutdown in a separate JVM. These are local integration checks, not Raygun service or arbitrary-engine certification.
+The adapter tests use real CIO listeners. They cover response policy, original causes/frames, twelve concurrent explicit identities without cross-request bleed, omission of automatic sensitive request context, bounded rejection, capture away from a dedicated single-thread request executor, callback failure, and cancellation racing with admission. A background-job case separately checks the coroutine/default-hook and explicit reporting boundaries above, without adding coroutines to the core. The sample additionally exercises expected/recovered/child-cancelled controls and SIGTERM shutdown in a separate JVM. These are local integration checks, not Raygun service or arbitrary-engine certification.

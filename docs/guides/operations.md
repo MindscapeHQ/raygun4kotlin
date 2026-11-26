@@ -104,6 +104,22 @@ The waiting budget is not a crash-delivery guarantee. Slow projection, disk I/O,
 
 Errors retained in `Future` objects, consumed by executors/frameworks, handled coroutine failures, and cancellation are not universally intercepted. Swing, JavaFX, Compose, and server frameworks have their own consumed-error boundaries. This core is not an automatic coroutine observer or request collector. Ktor integration belongs in a separate adapter guide, not an inferred core capability.
 
+### Coroutine failures need a reporting owner
+
+The core does not depend on coroutines or install a `CoroutineExceptionHandler`. If your application already uses coroutines, distinguish these boundaries:
+
+| Application boundary | Reporting consequence |
+| --- | --- |
+| A `launch` owned by a `SupervisorJob`, on `Dispatchers.Default`, without an application exception handler | The coroutine runtime forwards the unhandled failure to the JVM thread's handler. The opted-in SDK default hook can report it and delegates to its predecessor. This does not mean the thread or process died. |
+| A failed `async`, even after `join()` | The deferred result retains the failure; joining it does not report through the default hook. Observe it with `await()` and select one application reporting/recovery policy. An unawaited deferred is not automatically discovered by this SDK. |
+| A child `launch` inside `coroutineScope` | Failure propagates to the scope's caller. Catch/report at the owning boundary if appropriate, rather than expecting an independent child exception handler to recover it. |
+| An application `CoroutineExceptionHandler` that consumes a root failure | That handler is the reporting owner. Do not also forward the same failure to another reporting handler unless duplicate reports are intentional. |
+| Routine cancellation or a locally caught/recovered failure | Neither automatically reports in the qualified scenarios. Preserve cancellation instead of treating it as an unexpected error. Explicit core manual capture remains an application choice. |
+
+The optional Ktor integration tests exercise these cases with coroutines 1.11.0, an actual core client and loopback ingestion. They check one original default-hook report, three explicitly owned reports, no cancellation/recovery/unobserved-deferred reports, original Kotlin frames/causes, continued scope use, manual-only filtering and predecessor restoration. See the release work record for executed JDKs; this is not every dispatcher, parent relationship, framework or coroutine version.
+
+Capture still performs synchronous preparation and optional disk I/O. Use an application-owned suspending boundary and dispatch capture off UI/event-loop threads. `CoroutineExceptionHandler` cannot suspend and can run on a UI thread; do not perform capture, flush, or shutdown waits on UI/event-loop threads. Do not launch an unowned reporting coroutine or report-and-rethrow into another reporting owner. The SDK does not promise logical coroutine stack reconstruction. See [Kotlin exception handling](https://kotlinlang.org/docs/exception-handling.html) for coroutine propagation rules and the [Ktor guide](ktor.md) for request ownership.
+
 ## Apply privacy before capture and before replay
 
 Messages and error stack-frame filenames are **included by default**. Set `includeExceptionMessages = false` and/or `includeSourceFileNames = false` when your policy requires omission. The core applies these switches recursively before the manual filter, persistence, and delivery, and reapplies the receiving client's policy to a replacement event.

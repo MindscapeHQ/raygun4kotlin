@@ -28,9 +28,15 @@ import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineExceptionHandler
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.asCoroutineDispatcher
 import kotlinx.coroutines.async
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
 import org.junit.jupiter.api.Test
@@ -89,6 +95,83 @@ class RaygunKtorReporterTest {
                 } finally { ingestion.stop(0) }
             }
         }
+    }
+
+    @Test
+    fun `background coroutine boundaries report only the selected owner and preserve recovery`() {
+        val originalHandler = Thread.getDefaultUncaughtExceptionHandler()
+        val delegated = CopyOnWriteArrayList<Throwable>()
+        val predecessor = Thread.UncaughtExceptionHandler { _, error -> delegated.add(error) }
+        Thread.setDefaultUncaughtExceptionHandler(predecessor)
+        try {
+            Fixture(configure = {
+                captureUnhandledExceptions = true
+                includeExceptionMessages = true
+                includeSourceFileNames = true
+                beforeManualSend = { event -> event.withContext { tag("manual-owner") } }
+            }) { _ -> }.use { fixture ->
+                runBlocking {
+                    val supervisor = SupervisorJob()
+                    val scope = CoroutineScope(supervisor + Dispatchers.Default)
+                    try {
+                        // Supervisor-owned launch has no application handler: coroutines
+                        // forwards its failure to the JVM boundary, without killing this scope.
+                        scope.launch {
+                            throw IllegalStateException("coroutine-root", IllegalArgumentException("root-cause"))
+                        }.join()
+                        assertEquals(1, fixture.payloads.size)
+
+                        val retained = scope.async { throw IllegalArgumentException("coroutine-deferred") }
+                        retained.join()
+                        scope.launch { throw CancellationException("routine-cancellation") }.join()
+                        scope.launch {
+                            try { throw IllegalArgumentException("locally-recovered") }
+                            catch (_: IllegalArgumentException) { }
+                        }.join()
+                        // Joining a failed async is not observing it with await; neither it,
+                        // routine cancellation, nor local recovery reaches the default hook.
+                        assertEquals(1, fixture.payloads.size)
+                        assertTrue(supervisor.isActive)
+
+                        val handler = CoroutineExceptionHandler { _, error ->
+                            check(fixture.client.capture(error) == CaptureResult.ACCEPTED)
+                        }
+                        scope.launch(handler) { throw UnsupportedOperationException("coroutine-explicit") }.join()
+                        try { retained.await() }
+                        catch (error: IllegalArgumentException) {
+                            assertEquals(CaptureResult.ACCEPTED, withContext(Dispatchers.IO) { fixture.client.capture(error) })
+                        }
+                        try {
+                            coroutineScope {
+                                launch { throw java.io.IOException("coroutine-child") }
+                            }
+                        } catch (error: java.io.IOException) {
+                            assertEquals(CaptureResult.ACCEPTED, withContext(Dispatchers.IO) { fixture.client.capture(error) })
+                        }
+                        assertTrue(supervisor.isActive)
+                    } finally { supervisor.cancelAndJoin() }
+                }
+                assertTrue(fixture.client.flushBlocking(5.seconds))
+                val errors = fixture.payloads.associate { event ->
+                    val details = event.getAsJsonObject("details")
+                    details.getAsJsonObject("error")["message"].asString to details
+                }
+                assertEquals(4, fixture.payloads.size, "Exactly one report per selected boundary")
+                assertEquals(setOf("coroutine-root", "coroutine-explicit", "coroutine-deferred", "coroutine-child"), errors.keys)
+                val root = errors.getValue("coroutine-root").getAsJsonObject("error")
+                assertEquals("root-cause", root.getAsJsonObject("innerError")["message"].asString)
+                val frame = root.getAsJsonArray("stackTrace")[0].asJsonObject
+                assertEquals("invokeSuspend", frame["methodName"].asString)
+                assertEquals("RaygunKtorReporterTest.kt", frame["fileName"].asString)
+                assertTrue(frame["lineNumber"].asInt > 0)
+                assertFalse(errors.getValue("coroutine-root").has("tags"), "The automatic hook must not run the manual filter")
+                for (message in errors.keys - "coroutine-root") {
+                    assertEquals(listOf("manual-owner"), errors.getValue(message).getAsJsonArray("tags").map { it.asString })
+                }
+                assertEquals(listOf("coroutine-root"), delegated.map { it.message }, "Explicit owners must not also delegate to the JVM hook")
+            }
+            assertSame(predecessor, Thread.getDefaultUncaughtExceptionHandler())
+        } finally { Thread.setDefaultUncaughtExceptionHandler(originalHandler) }
     }
 
     @Test

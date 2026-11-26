@@ -36,14 +36,23 @@ jobs:
           distribution: temurin
           java-version: '21'
           overwrite-settings: false
-      - name: Make both toolchains discoverable
+      - name: Install third test runtime
+        id: java25
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6
+        with:
+          distribution: temurin
+          java-version: '25'
+          set-default: false
+          overwrite-settings: false
+      - name: Make all three toolchains discoverable
         shell: bash
         env:
           JDK17: ${{ steps.java17.outputs.path }}
           JDK21: ${{ steps.java21.outputs.path }}
+          JDK25: ${{ steps.java25.outputs.path }}
         run: |
           mkdir -p "$HOME/.gradle"
-          printf '\norg.gradle.java.installations.paths=%s,%s\n' "$JDK17" "$JDK21" >> "$HOME/.gradle/gradle.properties"
+          printf '\norg.gradle.java.installations.paths=%s,%s,%s\n' "$JDK17" "$JDK21" "$JDK25" >> "$HOME/.gradle/gradle.properties"
       - name: Build initial local ABI baseline
         shell: bash
         run: |

@@ -18,6 +18,7 @@ import xml.etree.ElementTree as ET
 ROOT = Path(__file__).resolve().parents[1]
 FLAGS = ["--no-daemon", "--no-parallel", "--max-workers=1", "--no-build-cache", "--console=plain",
          "-Pkotlin.compiler.execution.strategy=in-process"]
+RUNTIMES = (17, 21, 25)
 
 
 def git(*args):
@@ -107,7 +108,7 @@ def main():
             "ktor-sample": ("samples/ktor-server", ":samples:ktor-server:test", 2),
             "jdk-server-sample": ("samples/server", ":samples:server:test", 2),
         }
-        for runtime in (17, 21):
+        for runtime in RUNTIMES:
             log = execute(f"tests-jdk{runtime}", gradle(".", f"-PtestJava={runtime}",
                 *[entry[1] for entry in test_projects.values()], "--rerun-tasks"))
             manifest["tests"][str(runtime)] = {}
@@ -152,15 +153,16 @@ def main():
                     compiled = hashes(classes, "**/*.class")
                     if not compiled:
                         raise RuntimeError(f"No consumer bytecode for {label}")
-                    log = execute(f"{label}-jdk21", gradle(f"qualification/{project}", *arguments,
-                                  "-PrunJava=21", "run", "-x", "compileKotlin", "-x", "compileJava"))
-                    verify_runtime(log, 21)
-                    if hashes(classes, "**/*.class") != compiled:
-                        raise RuntimeError(f"Consumer bytecode changed during runtime-only switch: {label}")
+                    for runtime in RUNTIMES[1:]:
+                        log = execute(f"{label}-jdk{runtime}", gradle(f"qualification/{project}", *arguments,
+                                      f"-PrunJava={runtime}", "run", "-x", "compileKotlin", "-x", "compileJava"))
+                        verify_runtime(log, runtime)
+                        if hashes(classes, "**/*.class") != compiled:
+                            raise RuntimeError(f"Consumer bytecode changed during runtime-only switch: {label}/JDK {runtime}")
                     (output / f"{label}-class-hashes.json").write_text(json.dumps(compiled, indent=2) + "\n")
 
         execute("documentation", [sys.executable, ROOT / "qualification/check-documentation.py"])
-        for runtime in (17, 21):
+        for runtime in RUNTIMES:
             log = execute(f"wire-fixtures-jdk{runtime}", gradle("qualification/backend", f"-PrunJava={runtime}",
                           "clean", "run", "--args=--include-default-handler"))
             verify_runtime(log, runtime)

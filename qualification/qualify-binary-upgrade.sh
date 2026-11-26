@@ -38,7 +38,7 @@ assert 'java/main/qualification/JavaCaller.class' in hashes
 assert 'kotlin/main/qualification/ConsumerKt.class' in hashes
 pathlib.Path(sys.argv[2]).write_text(json.dumps(hashes, indent=2) + '\n')
 PY
-for runtime in 17 21; do
+for runtime in 17 21 25; do
     "$root/gradlew" -p "$root/qualification/consumer" "${flags[@]}" -PrunJava="$runtime" \
         run -x compileKotlin -x compileJava > "$work/runtime-$runtime.log" 2>&1
     python3 - "$root/qualification/consumer/build/classes" "$work/consumer-hashes.json" \

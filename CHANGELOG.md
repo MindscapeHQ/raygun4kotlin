@@ -14,7 +14,7 @@ This is an unpublished Kotlin/JVM candidate, not a production release. Public co
 - Separate Ktor reporter with one application-owned error boundary, bounded in-flight work, off-request capture preparation, method/time-only automatic context, cancellation propagation, and application-owned responses/client lifetime.
 - Dummy-key local CLI, JDK HTTP server, Ktor CIO, and Swing samples. The JDK server defaults to port 18081 and accepts `--port=0` for an unused loopback port; Ktor uses ephemeral loopback ports. Both server samples have real-process route/shutdown qualification with explicit SDK ownership release.
 - Source-derived API, operations/privacy/troubleshooting, Ktor, and release-procedure documentation; artifact-compiled guide examples and independently asserted local wire fixtures.
-- Revisioned local release rehearsal and credential-free CI definition for JDK 17/21 and selected Kotlin consumer compilers. CI results are evidence only after execution.
+- Revisioned local release rehearsal and credential-free CI definition for JDK 17/21/25 and selected Kotlin consumer compilers. CI results are evidence only after execution.
 
 ### Corrected during candidate qualification
 

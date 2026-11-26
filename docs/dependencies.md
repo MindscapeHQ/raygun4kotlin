@@ -73,6 +73,30 @@ This choice retains Kotlin 2.4.21 and JVM target 17. [Gradle 9.9.2 supports Java
 
 Keep build hosts and Gradle user homes private to their intended users. Even fixed Gradle versions do not make an untrusted project safe: review build scripts, project-set daemon registry locations and committed registry files before execution. This repository declares no custom registry location, committed registry, external version catalog or SFTP repository. The advisory review above is targeted, not a complete build-tool or JDK security clearance.
 
+## Attribution evidence for selected runtime components
+
+A November 26 inspection covers the four exact core JARs and the adapter's SLF4J API 2.0.20. All four core binaries lack standalone LICENSE/NOTICE texts; embedded POM declarations are not complete license copies. SLF4J embeds its complete MIT text at `META-INF/LICENSE.txt`. Recorded local JAR hashes and embedded texts are in `.amp/in/artifacts/rc-core-attribution-evidence.json`. This is a five-component source inventory, not an approved notice bundle or a review of the complete adapter/application/JDK graph.
+
+Use version-matched component sources rather than replacing missing texts with current repository files:
+
+| Component | Authentic attribution sources and remaining cautions |
+| --- | --- |
+| Kotlin stdlib 2.4.21 | Release-matched [Apache text](https://github.com/JetBrains/kotlin/blob/9180ce6a7a7d3627f88b424717583f28ddca052d/license/LICENSE.txt), [copyright text](https://github.com/JetBrains/kotlin/blob/9180ce6a7a7d3627f88b424717583f28ddca052d/license/COPYRIGHT.txt), and [incorporated-code map](https://github.com/JetBrains/kotlin/blob/9180ce6a7a7d3627f88b424717583f28ddca052d/license/README.md). The upstream `license/NOTICE.txt` expressly labels itself for the **Kotlin Compiler distribution**; do not silently relabel it as a stdlib notice. Its applicability needs owner review. |
+| JetBrains annotations 13.0 | The exact [published source archive](https://repo.maven.apache.org/maven2/org/jetbrains/annotations/13.0/annotations-13.0-sources.jar) preserves Apache-licensed headers, including JetBrains and Sascha Weinreuter copyrights. It also lacks standalone LICENSE/NOTICE texts; its headers/POM refer to the [Apache 2.0 text](https://www.apache.org/licenses/LICENSE-2.0.txt). No exact repository revision was established; do not substitute current copyright years. |
+| Gson 2.14.0 | Component [gson/LICENSE](https://github.com/google/gson/blob/93c8c0cc7fa991833b8c4da0cee487d52f85b092/gson/LICENSE) includes the full Apache text and Google Inc. attribution. Individual source headers also preserve Android Open Source Project and Gson-author notices; the embedded POM's Google LLC copyright alone is not a complete ownership inventory. |
+| Error Prone annotations 2.48.0 | Release-matched [COPYING](https://github.com/google/error-prone/blob/7cec0a04b56cd79e72461ad771e532f503f0b407/COPYING) contains the Apache text. The exact [annotations POM](https://github.com/google/error-prone/blob/7cec0a04b56cd79e72461ad771e532f503f0b407/annotations/pom.xml) preserves “Copyright 2015 The Error Prone Authors.” Individual source years differ. |
+| SLF4J API 2.0.20 | The [component license](https://github.com/qos-ch/slf4j/blob/58d80a4fe8f2e811707fcfba4d292b5d62fc2fe9/slf4j-api/LICENSE.txt) matches the embedded MIT text, including “Copyright (c) 2004-2023 QOS.ch.” Use that complete component text, not the repository-root license with different wording/years. |
+
+The annotations source archive's SHA-256 is `42a5e144b8e81d50d6913d1007b695e62e614705268d8cf9f13dbdc478c2c68e`. The selected binary hashes match the runtime inventories. Matching publisher downloads is byte-agreement evidence, not signature verification or legal clearance.
+
+Kotlin's main POM label does not enumerate all incorporated licenses. The release map identifies these stdlib sources, and the corresponding classes are present in the selected binary:
+
+- GWT-derived collections and Guava-derived unsigned operations preserve additional Apache-licensed author notices.
+- ThreeTenBP-derived `kotlin.time` code uses the [BSD-3-Clause text](https://github.com/JetBrains/kotlin/blob/9180ce6a7a7d3627f88b424717583f28ddca052d/license/third_party/threetenbp_license.txt), with “Copyright (c) 2007-present, Stephen Colebourne & Michael Nascimento Santos.” Its binary-redistribution clause explicitly requires the copyright, conditions and disclaimer in documentation/materials supplied with the distribution.
+- Inverse hyperbolic math uses the [Boost Software License 1.0 text](https://github.com/JetBrains/kotlin/blob/9180ce6a7a7d3627f88b424717583f28ddca052d/license/third_party/boost_LICENSE.txt), with an exception for solely machine-executable object-code copies. Do not assert identical source/binary conditions or omit the rest of that text from the review.
+
+These are incorporated code, not extra dependency JARs. Distinguish the SDK's unshaded JAR/POM/module publication from redistribution of dependency binaries, fat JARs or a bundled application. A dependency declaration is not itself a copy of a dependency JAR, but “unshaded” alone does not settle attribution for copied or compiler-inlined upstream code. Bundled/trimmed JDK images require the exact JDK vendor/build's licensing and application-only dependencies to be reviewed too. No package-specific legal conclusion follows from this inventory.
+
 ## Close notice and security gates
 
 License labels above were read from the resolved versions' Maven POM declarations, not inferred from a package name. SLF4J's declaration is inherited through `slf4j-parent` to `slf4j-bom`; its JAR also contains `META-INF/LICENSE.txt`. A license label alone is not all required attribution text or a legal determination.

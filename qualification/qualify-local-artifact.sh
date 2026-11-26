@@ -19,16 +19,19 @@ flags=(--no-daemon --no-parallel --max-workers=1 --no-build-cache --console=plai
 # Only this dedicated, generated Maven repository is replaced. Never touch ~/.m2.
 rm -rf -- "$repo"
 "$root/gradlew" -p "$root" "${flags[@]}" --rerun-tasks \
-    :publishLocalQualificationPublicationToLocalQualificationRepository
+    :publishLocalQualificationPublicationToLocalQualificationRepository \
+    :integrations:ktor:publishLocalQualificationPublicationToLocalQualificationRepository
 python3 "$root/qualification/verify-publication.py" "$repo"
 
 # Standalone settings: no includeBuild, project dependency, SDK source set, or mavenLocal.
 # Clean each pass so both metadata modes really compile and execute both callers.
-for mode in module pom; do
-    echo "=== Isolated artifact consumer: $mode metadata ==="
-    "$root/gradlew" -p "$root/qualification/consumer" "${flags[@]}" \
-        --project-cache-dir "$root/build/qualification-consumer-cache/$mode" \
-        --refresh-dependencies -PqualificationRepository="$repo" -PmetadataMode="$mode" \
-        clean run
+for consumer in consumer ktor-consumer; do
+    for mode in module pom; do
+        echo "=== Isolated $consumer: $mode metadata ==="
+        "$root/gradlew" -p "$root/qualification/$consumer" "${flags[@]}" \
+            --project-cache-dir "$root/build/qualification-$consumer-cache/$mode" \
+            --refresh-dependencies -PqualificationRepository="$repo" -PmetadataMode="$mode" \
+            clean run
+    done
 done
-echo "PASS: local publication and both isolated artifact-consumption passes"
+echo "PASS: core/adapter local publication and four isolated artifact-consumption passes"

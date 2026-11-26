@@ -4,6 +4,7 @@ import com.google.gson.JsonObject
 import com.google.gson.JsonParser
 import com.raygun.kotlin.CaptureResult
 import com.raygun.kotlin.RaygunClient
+import com.raygun.kotlin.ktor.RaygunKtorReporter
 import com.sun.net.httpserver.HttpServer
 import io.ktor.server.application.ApplicationStopped
 import kotlinx.coroutines.runBlocking
@@ -61,9 +62,10 @@ class KtorSampleTest {
                 val originals = CopyOnWriteArrayList<Throwable>()
                 val admissions = CopyOnWriteArrayList<CaptureResult>()
                 val stopped = CountDownLatch(1)
-                val server = sampleServer { failure ->
+                val reporter = RaygunKtorReporter(client)
+                val server = sampleServer { call, failure ->
                     originals.add(failure)
-                    client.capture(failure).also { admissions.add(it) }
+                    reporter.capture(call, failure).also { admissions.add(it) }
                 }
                 server.application.monitor.subscribe(ApplicationStopped) { stopped.countDown() }
                 try {
@@ -156,6 +158,7 @@ class KtorSampleTest {
             assertTrue(process.waitFor(12, TimeUnit.SECONDS), "Shutdown must terminate the child JVM")
             reader.get(3, TimeUnit.SECONDS)
             assertTrue(output.any { it == "Flush completed=true; local ingestion requests=1 (dummy acceptance only)." }, output.joinToString("\n"))
+            assertTrue(output.any { it == "SDK ownership released=true" }, output.joinToString("\n"))
             println("Standalone SIGTERM verified: ${output.last()}; child exited=${process.exitValue()}")
         } finally {
             if (process.isAlive) {

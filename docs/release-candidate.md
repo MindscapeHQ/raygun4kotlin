@@ -24,18 +24,18 @@ The user authorizes local commits of coherent, verified work. No pushes, tags, r
 
 ### 2. Maintained Ktor integration
 
-- [ ] Provide a separately packaged adapter without introducing Ktor/coroutines into the core dependency graph.
-- [ ] Preserve application exception propagation and cancellation; document exactly which boundary observes an error.
-- [ ] Snapshot only explicitly allowed bounded request context before disposal. Do not collect bodies, credentials, cookies, query values, or identities by default.
-- [ ] Perform synchronous exception projection/filtering and optional persistence off event-loop threads, with bounded in-flight reporting work.
-- [ ] Real-engine tests cover expected/recovered/cancelled controls, one report for a selected unexpected error, original frames/causes, concurrent request isolation, reporting failures, and shutdown.
-- [ ] Update and execute the Ktor sample against the adapter; verify process shutdown and SDK ownership release.
+- [x] Provide a separately packaged adapter without introducing Ktor/coroutines into the core dependency graph.
+- [x] Preserve application exception propagation and cancellation; document exactly which boundary observes an error.
+- [x] Snapshot only explicitly allowed bounded request context before disposal. Do not collect bodies, credentials, cookies, query values, or identities by default.
+- [x] Perform synchronous exception projection/filtering and optional persistence off event-loop threads, with bounded in-flight reporting work.
+- [x] Real-engine tests cover expected/recovered/cancelled controls, one report for a selected unexpected error, original frames/causes, concurrent request isolation, reporting failures, and shutdown.
+- [x] Update and execute the Ktor sample against the adapter; verify process shutdown and SDK ownership release.
 
 ### 3. Distributable and repeatable qualification
 
 - [ ] Derive SDK identity and artifact version from one build source; preserve qualification-only coordinates until release coordinates are approved.
-- [ ] Produce core and adapter binary/sources artifacts with accurate dependency metadata, without external publication.
-- [ ] Isolated Kotlin and Java consumers resolve actual artifacts through Gradle module metadata and POM-only paths; no project/source substitution.
+- [x] Produce core and adapter binary/sources artifacts with accurate dependency metadata, without external publication.
+- [x] Isolated Kotlin and Java consumers resolve actual artifacts through Gradle module metadata and POM-only paths; no project/source substitution.
 - [ ] Exercise the declared compiler/stdlib/JDK combinations and an unchanged-binary upgrade from the initial baseline.
 - [ ] Provide an executable local release rehearsal with revision, runtime, artifact hashes, test results, and independently asserted loopback payloads.
 - [ ] Add CI that runs the same checks without credentials, live events, or publication.
@@ -44,7 +44,7 @@ The user authorizes local commits of coherent, verified work. No pushes, tags, r
 
 - [ ] Installation and quickstart use actual local candidate artifacts and distinguish provisional from approved coordinates.
 - [ ] Document configuration, reporting/error/context fields, filtering, privacy defaults, retry/status behavior, persistence/consent, and shutdown.
-- [ ] Document Ktor integration, reporting ownership, bounded request context, cancellation, and blocking-work placement.
+- [x] Document Ktor integration, reporting ownership, bounded request context, cancellation, and blocking-work placement.
 - [ ] Provide troubleshooting and supported-platform/dependency limits, including diagnostics and known loss/duplicate behavior.
 - [ ] Exercise documented commands and compile representative API examples; check local documentation links.
 - [ ] Prepare candidate release notes and a human release procedure, without tagging or publishing.
@@ -72,5 +72,6 @@ Only executed work belongs here. Elapsed time and scheduled wake-ups do not cert
 | 09:56 | Fresh JDK 17 baseline: `./gradlew --no-daemon --no-parallel --max-workers=1 -PtestJava=17 test :samples:ktor-server:test --rerun-tasks`; build succeeded. | Log retained locally; no live ingestion. |
 | 09:59 | Applied `testJava` to all test projects and added actual runtime/vendor/path logging. `-PtestJava=21 :test :samples:ktor-server:test --rerun-tasks` passes 52 + 2 tests on the stamped JBR 21 runtime. Added explicit wrapper/script line-ending policy. | Verified local build infrastructure; no external CI or ingestion. |
 | 10:08 | Reproduced diagnostic interruption terminating retries; fixed isolation on SDK workers while preserving application interruption. Fresh JDK 17 suite passes 53 core tests; initial adapter suite passes 4 real-engine tests. | Core regression/fix is a separate local change; integration work remains in progress. |
+| 10:14 | Separate Ktor adapter and updated sample pass 4 + 2 tests on both JDK 17 and 21; 53 core tests also pass on 21. `qualification/qualify-local-artifact.sh` verifies both JARs/sources, exact metadata dependency boundaries and target-17 bytecode, then passes four isolated consumer runs (core Kotlin/Java and real-CIO adapter, module and POM modes). | Logs: `rc-core-ktor-jdk21.log`, `rc-ktor-sample-jdk17.log`, `rc-core-ktor-artifacts.log`. Local artifacts only; live backend and final-candidate gates remain open. |
 
 The [backend-provider comparison](reports/Backend%20provider%20comparison.md) explains why qualification, one maintained integration, and release ownership take priority over copying every feature from other providers. Historical research and reports remain evidence at their recorded checkpoints, not a current release-status checklist.

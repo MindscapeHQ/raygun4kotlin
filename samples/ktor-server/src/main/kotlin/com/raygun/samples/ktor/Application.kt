@@ -3,6 +3,7 @@ package com.raygun.samples.ktor
 import com.raygun.kotlin.CaptureResult
 import io.ktor.http.HttpStatusCode
 import io.ktor.server.application.Application
+import io.ktor.server.application.ApplicationCall
 import io.ktor.server.application.install
 import io.ktor.server.cio.CIO
 import io.ktor.server.engine.embeddedServer
@@ -24,10 +25,10 @@ private class InvalidOrder : RuntimeException("Synthetic invalid order")
 // Throw at the application origin, not in the reporter: preserve the original type, stack and cause.
 private fun failCheckout(): Nothing = throw CheckoutFailure(IllegalStateException("Synthetic stock failure"))
 
-internal fun sampleServer(port: Int = 0, report: (Throwable) -> CaptureResult) =
+internal fun sampleServer(port: Int = 0, report: suspend (ApplicationCall, Throwable) -> CaptureResult) =
     embeddedServer(CIO, host = "127.0.0.1", port = port) { sampleModule(report) }
 
-internal fun Application.sampleModule(report: (Throwable) -> CaptureResult) {
+internal fun Application.sampleModule(report: suspend (ApplicationCall, Throwable) -> CaptureResult) {
     install(StatusPages) {
         // Never turn cancellation into a Raygun event or a replacement HTTP response.
         exception<CancellationException> { _, cancellation -> throw cancellation }
@@ -37,7 +38,7 @@ internal fun Application.sampleModule(report: (Throwable) -> CaptureResult) {
         // This selected application failure has ONE reporting owner. No catch-all Throwable
         // handler, global uncaught handler, or second route-level capture is installed.
         exception<CheckoutFailure> { call, failure ->
-            report(failure) // Admission is not delivery; never expose details to the caller.
+            report(call, failure) // Admission is not delivery; never expose details to the caller.
             call.respondText("Synthetic checkout unavailable\n", status = HttpStatusCode.InternalServerError)
         }
     }

@@ -82,9 +82,9 @@ Unknown routes return 404; `GET /unexpected` returns 405. Neither produces a rep
 
 Cancellation is not an unexpected application error. The cancellation handler rethrows `CancellationException`; it does not capture it or replace it with an HTTP response. The child-cancellation example checks `ensureActive()` before recovering, so cancellation of the parent request still propagates. This example does not promise a particular response after a client disconnect.
 
-No request-derived context is collected. The application adds only a fixed tag and response status; exception messages and source filenames remain disabled. The sample uses a no-op SLF4J backend to avoid printing synthetic exception traces or request details.
+The [separate Ktor adapter](../docs/guides/ktor.md) snapshots only the request method and occurrence time, then prepares the report on `Dispatchers.IO` with bounded in-flight work. It collects no URL, headers, query, body, identity, or thread-local context. The application adds only a fixed tag and response status; exception messages and source filenames remain disabled. The sample uses a no-op SLF4J backend to avoid printing synthetic exception traces or request details.
 
-Stop with Ctrl-C. The application allows a one-second engine shutdown grace period with a five-second timeout, then flushes the SDK for up to five seconds, closes it, and stops local ingestion. The terminal prints local acceptance counts, not proof of dashboard processing. SIGKILL cannot run this cleanup.
+Stop with Ctrl-C. The application allows a one-second engine shutdown grace period with a five-second timeout, then flushes the SDK for up to five seconds, closes it, waits up to three seconds for SDK ownership release, and stops local ingestion. The terminal prints local acceptance counts and ownership release separately, not proof of dashboard processing. SIGKILL cannot run this cleanup.
 
 ### Verify the running Ktor engine locally
 
@@ -101,7 +101,7 @@ Results and captured verification summaries are under `samples/ktor-server/build
 
 ### Dependency selection
 
-Ktor `3.6.2` is a stable release listed in [Maven Central's Ktor metadata](https://repo.maven.apache.org/maven2/io/ktor/ktor-server-core-jvm/maven-metadata.xml). Its [published JVM POM](https://repo.maven.apache.org/maven2/io/ktor/ktor-server-core-jvm/3.6.2/ktor-server-core-jvm-3.6.2.pom) declares Kotlin `2.3.21`, coroutines `1.11.0`, and SLF4J `2.0.20`; the sample pins the latter two accordingly. Compilation and real-engine verification use this repository's Kotlin `2.4.21` build and JDK 17 toolchain. Ktor and coroutine dependencies are confined to this sample, not added to the SDK. Inspect the resolved graph with:
+Ktor `3.6.2` is a stable release listed in [Maven Central's Ktor metadata](https://repo.maven.apache.org/maven2/io/ktor/ktor-server-core-jvm/maven-metadata.xml). Its [published JVM POM](https://repo.maven.apache.org/maven2/io/ktor/ktor-server-core-jvm/3.6.2/ktor-server-core-jvm-3.6.2.pom) declares Kotlin `2.3.21`, coroutines `1.11.0`, and SLF4J `2.0.20`; the sample pins the latter two accordingly. Compilation and real-engine verification use this repository's Kotlin `2.4.21` build and JDK 17 toolchain. The adapter exposes core and Ktor server-core APIs; CIO and `StatusPages` remain application choices. Ktor/coroutines do not enter the core library's dependency graph. Inspect the resolved graph with:
 
 ```sh
 ./gradlew :samples:ktor-server:dependencies --configuration runtimeClasspath

@@ -1,5 +1,6 @@
 package com.raygun.samples.ktor
 
+import com.raygun.kotlin.ktor.RaygunKtorReporter
 import com.raygun.samples.SampleEnvironment
 import kotlinx.coroutines.runBlocking
 import java.util.concurrent.CountDownLatch
@@ -9,9 +10,10 @@ fun main(args: Array<String>) {
     require(args.isEmpty()) { "Usage: no arguments (local synthetic ingestion only)" }
     SampleEnvironment(live = false).use { environment ->
         environment.client().use { client ->
-            val server = sampleServer { failure ->
-                // Static context only: no request URL, query, body, headers, cookies, IP or user.
-                client.capture(failure) { tag("ktor-server"); responseStatusCode = 500 }
+            val reporter = RaygunKtorReporter(client)
+            val server = sampleServer { call, failure ->
+                // The adapter snapshots only the method, then captures off request threads.
+                reporter.capture(call, failure) { tag("ktor-server"); responseStatusCode = 500 }
             }
             val stopped = CountDownLatch(1)
             val shutdown = Thread({
@@ -20,7 +22,10 @@ fun main(args: Array<String>) {
                     server.stop(1_000, 5_000)
                     println(environment.deliverySummary(client.flushBlocking(5.seconds)))
                 } finally {
-                    try { client.close() } finally {
+                    try {
+                        client.close()
+                        println("SDK ownership released=${client.awaitClosed(3.seconds)}")
+                    } finally {
                         environment.close()
                         stopped.countDown()
                     }

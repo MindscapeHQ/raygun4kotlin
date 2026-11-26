@@ -18,7 +18,7 @@ Install JDK 17 and run from this directory. The wrapper downloads Gradle and Mav
 ./gradlew :samples:desktop:run
 ```
 
-All samples default to **local ingestion with a dummy key**, even if your environment contains a Raygun key. The JDK server listens on `127.0.0.1:18081`; use `GET /health` and `POST /error`. The Ktor CIO server prints its ephemeral loopback URL and demonstrates one selected reporting boundary with recovery/cancellation controls; it permits no live mode. Ktor/coroutines are sample dependencies, not SDK dependencies. The desktop uses ordinary Swing on Kotlin/JVM, not KMP. See [sample instructions](samples/README.md) for local verification and explicit live-mode opt-in in the other samples.
+All samples default to **local ingestion with a dummy key**, even if your environment contains a Raygun key. The JDK server listens on `127.0.0.1:18081`; use `GET /health` and `POST /error`. The Ktor CIO server prints its ephemeral loopback URL and demonstrates one selected reporting boundary with recovery/cancellation controls; it permits no live mode. Ktor/coroutines belong to the [separate Ktor adapter](docs/guides/ktor.md) and sample, not the core library. The desktop uses ordinary Swing on Kotlin/JVM, not KMP. See [sample instructions](samples/README.md) for local verification and explicit live-mode opt-in in the other samples.
 
 `--replay-demo` starts two real child JVMs: the first stores a report, exhausts transient delivery attempts, and halts without closing; the next replays the identical sanitized bytes once and removes the accepted file. It uses a temporary private directory and cleans it afterward.
 

@@ -36,9 +36,9 @@ The user authorizes local commits of coherent, verified work. No pushes, tags, r
 - [x] Derive SDK identity and artifact version from one build source; preserve qualification-only coordinates until release coordinates are approved.
 - [x] Produce core and adapter binary/sources artifacts with accurate dependency metadata, without external publication.
 - [x] Isolated Kotlin and Java consumers resolve actual artifacts through Gradle module metadata and POM-only paths; no project/source substitution.
-- [ ] Exercise the declared compiler/stdlib/JDK combinations and an unchanged-binary upgrade from the initial baseline.
-- [ ] Provide an executable local release rehearsal with revision, runtime, artifact hashes, test results, and independently asserted loopback payloads.
-- [ ] Add CI that runs the same checks without credentials, live events, or publication.
+- [x] Exercise the declared compiler/stdlib/JDK combinations and an unchanged-binary upgrade from the initial baseline.
+- [x] Provide an executable local release rehearsal with revision, runtime, artifact hashes, test results, and independently asserted loopback payloads.
+- [x] Add CI that runs the same checks without Raygun credentials, live events, or publication. Workflow YAML parses locally; GitHub execution remains unverified until an authorized push.
 
 ### 4. Documentation and samples
 
@@ -47,7 +47,7 @@ The user authorizes local commits of coherent, verified work. No pushes, tags, r
 - [x] Document Ktor integration, reporting ownership, bounded request context, cancellation, and blocking-work placement.
 - [x] Provide troubleshooting and supported-platform/dependency limits, including diagnostics and known loss/duplicate behavior.
 - [x] Exercise documented commands and compile representative API examples; check local documentation links.
-- [ ] Prepare candidate release notes and a human release procedure, without tagging or publishing.
+- [x] Prepare candidate release notes and a human release procedure, without tagging or publishing.
 
 ### 5. Final local release rehearsal
 
@@ -75,5 +75,6 @@ Only executed work belongs here. Elapsed time and scheduled wake-ups do not cert
 | 10:14 | Separate Ktor adapter and updated sample pass 4 + 2 tests on both JDK 17 and 21; 53 core tests also pass on 21. `qualification/qualify-local-artifact.sh` verifies both JARs/sources, exact metadata dependency boundaries and target-17 bytecode, then passes four isolated consumer runs (core Kotlin/Java and real-CIO adapter, module and POM modes). | Logs: `rc-core-ktor-jdk21.log`, `rc-ktor-sample-jdk17.log`, `rc-core-ktor-artifacts.log`. Local artifacts only; live backend and final-candidate gates remain open. |
 | 10:19 | Added source-derived API/install and operations guides, linked the Ktor guide, and compiled all 7 complete Kotlin/Java guide examples against actual local artifacts. Local-link/heading checks pass; API declarations and Gradle fragments are explicitly reference-only. The documented CLI command admits and flushes one dummy loopback report. | Logs: `rc-documentation.log`, `rc-docs-cli.log`. Snippet compilation does not execute the guide functions or prove live acceptance. |
 | 10:23 | Generated SDK identity and JAR manifest versions from the root build version. Both runtime suites pass again (53 core + 4 adapter + 2 sample tests each). Refreshed core/adapter publications pass four isolated-consumer modes and all 13 independent loopback fixtures. Built the original `da21a67` JAR from its Git archive; baseline-compiled Kotlin/Java bytecode runs unchanged with the current JAR on 17 and 21. | Logs: `rc-version-{jdk17,jdk21,artifacts,backend}.log`, `rc-initial-baseline-jar.log`, `rc-initial-binary-upgrade.log`. Baseline JAR retained as `rc-initial-da21a67.jar`; one snapshot upgrade is not a general ABI promise. |
+| 10:35 | Full development rehearsal completed: 53 + 4 + 2 tests on each runtime; actual-artifact consumers with Kotlin 2.4.21/2.3.21, module/POM resolution, and unchanged bytecode on 17/21; 7 guide examples; 13 independent wire fixtures on each runtime; three CLI modes; headless Swing actions; initial-snapshot binary upgrade. Added a pinned macOS/Linux CI definition, unreleased candidate notes, and the human release procedure. | `build/release-rehearsal/20261126T103031854648Z-5e67ac00da62/manifest.json` records `LOCAL_PASS_DIRTY`, not a clean revision qualification. CI YAML parses; GitHub CI has not run. |
 
 The [backend-provider comparison](reports/Backend%20provider%20comparison.md) explains why qualification, one maintained integration, and release ownership take priority over copying every feature from other providers. Historical research and reports remain evidence at their recorded checkpoints, not a current release-status checklist.

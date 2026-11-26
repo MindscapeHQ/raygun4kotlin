@@ -171,6 +171,8 @@ fun main(args: Array<String>) {
     require(args.all { it == "--include-default-handler" } && args.distinct().size == args.size) {
         "Only --include-default-handler is supported. No live mode or endpoint override exists."
     }
+    val sdkOrigin = RaygunClient::class.java.protectionDomain.codeSource.location.toString()
+    println("Consumer runtime: ${Runtime.version()}; SDK origin: $sdkOrigin")
     val fixtures = listOf(
         Fixture("known-line-baseline"), Fixture("known-line-repeat"), Fixture("changed-site", site = 28),
         Fixture("changed-type", differentType = true), Fixture("changed-cause", cause = true),
@@ -303,6 +305,8 @@ fun main(args: Array<String>) {
             Files.readAllBytes(output.resolve("known-line-repeat.json"))))
         val manifest = mapOf(
             "mode" to "loopback-only", "localResult" to "PASS", "sdkCoordinates" to "local.raygun.qualification:raygun-kotlin-jvm:0.0.0-local",
+            "runtime" to mapOf("version" to Runtime.version().toString(), "vendor" to System.getProperty("java.vendor")),
+            "sdkOrigin" to sdkOrigin,
             "fixtures" to results,
             "humanBackendQuestions" to listOf(
                 "Is raygun4Kotlin recognized for JVM routing; which hasher/version applies?",

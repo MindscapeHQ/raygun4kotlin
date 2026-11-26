@@ -122,6 +122,8 @@ After local publication, `python3 qualification/check-documentation.py` checks m
 
 The root build version generates the SDK identity in `details.client.version` and the core/adapter JAR manifests. The local Maven alias `0.0.0-local` is qualification-only, not that identity or a release version. `ClientBuilder.release` is your application's version in `details.version`, not the SDK's version.
 
+For one serialized candidate rehearsal, use `python3 qualification/rehearse-release.py --baseline-sdk-jar /path/to/earlier-sdk.jar` on a clean committed checkout with JDK 17 and 21 installed. It retains revision/runtime/test/artifact evidence and executes the selected compiler/runtime matrix, guide compilation, loopback wire fixtures, samples, and supplied snapshot upgrade. See the [release procedure](docs/releasing.md) and [unreleased candidate changes](CHANGELOG.md). The local CI definition calls the same runner; no GitHub run or publication follows from adding that file.
+
 The isolated consumer defaults to Kotlin 2.4.21. After local publication, select a different consumer compiler without changing the SDK producer:
 
 ```sh copy Copy Consumer Check

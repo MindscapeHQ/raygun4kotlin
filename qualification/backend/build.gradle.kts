@@ -34,4 +34,9 @@ val verifyArtifact by tasks.registering {
         println("PASS: SDK resolved as the provisional local Maven artifact; no project substitution")
     }
 }
-tasks.named("run") { dependsOn(verifyArtifact) }
+tasks.named<JavaExec>("run") {
+    dependsOn(verifyArtifact)
+    javaLauncher = javaToolchains.launcherFor {
+        languageVersion = JavaLanguageVersion.of(providers.gradleProperty("runJava").orElse("17").get().toInt())
+    }
+}

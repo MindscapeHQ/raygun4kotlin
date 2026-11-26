@@ -32,7 +32,9 @@ Both commands must finish successfully and print `PASS`. Inspect
 `qualification/backend/build/backend-results/manifest.json` and the adjacent synthetic
 payloads. The manifest lists fixture IDs, SHA-256 of exact received bytes, byte counts,
 manual admission or hook non-applicability, local observation, and separate unanswered
-backend questions. Every backend result remains `NOT_RUN`/`UNKNOWN`.
+backend questions. It also records the actual runtime version/vendor and loaded SDK JAR
+origin. Add `-PrunJava=21` to select JDK 21 instead of the default 17; both must be installed
+and discoverable to Gradle. Every backend result remains `NOT_RUN`/`UNKNOWN`.
 An assertion failure exits nonzero and no completed manifest is written; partial payload
 files are not successful evidence. `clean` removes earlier outputs, including an optional
 hook payload left by an earlier run. The runner deletes an old manifest before capturing.

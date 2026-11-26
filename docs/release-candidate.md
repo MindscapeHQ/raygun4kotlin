@@ -18,7 +18,7 @@ The user authorizes local commits of coherent, verified work. No pushes, tags, r
 
 - [x] Preserve existing source, qualification tools, samples, and research in an initial local commit: `da21a67`.
 - [x] Rerun the existing core and Ktor sample tests on JDK 17; baseline command completed successfully, with all tasks executed. Log: `.amp/in/artifacts/rc-baseline-jdk17.log`.
-- [ ] Rerun and stamp JDK 21 test provenance, counts, and outcomes.
+- [x] Rerun and stamp JDK 21 test provenance, counts, and outcomes: 52 SDK and 2 Ktor sample tests, zero failures/errors/skips. Both tasks log JBR `21.0.11+10-b1163.116` and the selected installation. Log: `.amp/in/artifacts/rc-baseline-jdk21.log`.
 - [ ] Resolve confirmed release-blocking Oracle core findings; reproduce each fix with a regression that fails on the baseline.
 - [ ] Confirm privacy, corruption/retention/capacity, retry/status, unhandled ownership, and shutdown contracts through the final candidate's public behavior.
 
@@ -70,5 +70,6 @@ Only executed work belongs here. Elapsed time and scheduled wake-ups do not cert
 | --- | --- | --- |
 | 09:54 | Preserved 76 baseline files in the initially empty repository. Generated files and `.amp/in/` remain excluded. | Local commit `da21a67`; no push. |
 | 09:56 | Fresh JDK 17 baseline: `./gradlew --no-daemon --no-parallel --max-workers=1 -PtestJava=17 test :samples:ktor-server:test --rerun-tasks`; build succeeded. | Log retained locally; no live ingestion. |
+| 09:59 | Applied `testJava` to all test projects and added actual runtime/vendor/path logging. `-PtestJava=21 :test :samples:ktor-server:test --rerun-tasks` passes 52 + 2 tests on the stamped JBR 21 runtime. Added explicit wrapper/script line-ending policy. | Verified local build infrastructure; no external CI or ingestion. |
 
 The [backend-provider comparison](reports/Backend%20provider%20comparison.md) explains why qualification, one maintained integration, and release ownership take priority over copying every feature from other providers. Historical research and reports remain evidence at their recorded checkpoints, not a current release-status checklist.

@@ -41,7 +41,17 @@ dependencies {
 tasks.test {
     useJUnitPlatform()
     systemProperty("raygun.test.classpath", sourceSets.test.get().runtimeClasspath.asPath)
-    javaLauncher = javaToolchains.launcherFor {
-        languageVersion = JavaLanguageVersion.of(providers.gradleProperty("testJava").orElse("17").get().toInt())
+}
+
+// Apply the selected runtime to every test project, including real-engine integrations.
+allprojects {
+    tasks.withType<Test>().configureEach {
+        javaLauncher = project.extensions.getByType<JavaToolchainService>().launcherFor {
+            languageVersion = JavaLanguageVersion.of(providers.gradleProperty("testJava").orElse("17").get().toInt())
+        }
+        doFirst {
+            val runtime = javaLauncher.get().metadata
+            logger.lifecycle("Test runtime for $path: ${runtime.javaRuntimeVersion}; ${runtime.vendor}; ${runtime.installationPath}")
+        }
     }
 }

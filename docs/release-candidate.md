@@ -12,6 +12,27 @@ The user authorizes local commits of coherent, verified work. No pushes, tags, r
 - CLI, loopback server, Ktor, and Swing samples. Native faults, universal coroutine observation, KMP, and Android are outside this candidate.
 - Public support claims describe exercised runtime/compiler combinations, not every version allowed by dependency resolution.
 
+## Local readiness assessment
+
+**November 26, 2026, 16:56 UTC review: GO for dedicated Raygun backend qualification after the authorized work block; NO-GO for publication or a production-ready claim.** The local acceptance gates below are complete. The external gates remain open; no credentials were used, live events sent, or external release actions performed. This assessment does not claim eight active engineering hours or completion of the 09:54–17:54 UTC window.
+
+The local history preserves baseline `da21a67`, diagnostic-interruption fix `6f046c3`, maintained Ktor adapter `1eee50f`, and response-description addition `5566dfb`. Clean candidate `ee8cee7` passes the complete 39-step rehearsal, including 63 tests per JDK 17/21/25, selected Kotlin 2.4.21/2.3.21 artifact consumers, metadata/POM paths, guide compilations, independent wire fixtures, samples and unchanged initial-snapshot callers. Subsequent changes are qualification records only. Eight versioned publications and both runtime inventories remain identical to qualified code revision `5566dfb`, also exercised on Linux ARM64 and emulated Linux x86-64. Emulation is not native x86 qualification; GitHub CI has not run.
+
+### Completed endurance matrix
+
+All three 3,600-second ordinary-lane runs pass with a 96 MiB JVM heap and frozen SDK artifacts. Read-only audits verify retained database integrity/digests, admission/report bijection, per-report retry counts and independently aggregated status totals.
+
+| JDK | Admitted reports | HTTP attempts | Successful loopback reports (201/202) |
+| --- | ---: | ---: | ---: |
+| 17 | 554,555 | 772,505 | 481,787 |
+| 21 | 553,378 | 770,866 | 480,763 |
+| 25 | 553,694 | 771,308 | 481,038 |
+| Total | 1,661,627 | 2,314,679 | 1,443,588 |
+
+The remaining outcomes are intentional: 97,744 terminal 429 reports and 120,295 reports exhausting 503 retries. Unconfirmed flush results are consistent with these failed outcomes; admission is not successful delivery. Retry bytes, mutable-input snapshots, identity clearing/isolation, recursive privacy and SDK ownership release pass, with zero receiver-oracle errors. A deliberately wrong-identity control is detected on JDK 17. Heap/thread/file-descriptor samples are observations, not leak certification or a throughput benchmark. These runs do not qualify persistence, unhandled delivery or real Raygun; the separate finite persistence/unhandled checks are recorded below.
+
+Evidence: `.amp/in/artifacts/rc-endurance-5566dfb/manifest.json`, `review-summary.json`, and per-runtime `jdk{17,21,25}-{soak,review}.json`. The `harness/` directory retains source, compiled classes and dependency binaries, matching all 11 frozen-file hashes. To reproduce its original relative-path layout, copy that directory to `.amp/in/endurance` and use the recorded compiler/JDK paths; the archived script is not a standalone installer. The clean-candidate rehearsal remains `build/release-rehearsal/20261126T135938037463Z-ee8cee78571a/manifest.json`. Source/bytecode dependency review, dated advisory lookups and attribution inventories retain the limits in the [dependency guide](dependencies.md); they are not security or legal clearance.
+
 ## Local acceptance gates
 
 ### 1. Revisioned baseline and core correctness
@@ -51,9 +72,10 @@ The user authorizes local commits of coherent, verified work. No pushes, tags, r
 
 ### 5. Final local release rehearsal
 
-- [x] Run the complete local qualification from clean `ee8cee7`; all 39 steps pass with actual commands, runtime stamps, test XML and artifact hashes retained in `build/release-rehearsal/20261126T135938037463Z-ee8cee78571a/manifest.json`. The SDK artifacts remain identical to cross-platform-qualified code revision `5566dfb`. The separate endurance run and final go/no-go assessment remain open.
+- [x] Run the complete local qualification from clean `ee8cee7`; all 39 steps pass with actual commands, runtime stamps, test XML and artifact hashes retained in `build/release-rehearsal/20261126T135938037463Z-ee8cee78571a/manifest.json`. The SDK artifacts remain identical to cross-platform-qualified code revision `5566dfb`. The separate endurance and readiness assessments are recorded above.
 - [x] Review public APIs, dependency graph, packaging, operational/privacy contracts, and documentation together at `ca06f80`, with SDK artifacts unchanged from `5566dfb`. Factory/defaults, DTOs/snapshots, merge/replacement/validation, capture/filter/cancellation, replay/purge, shutdown ownership, and core/Ktor dependency boundaries match the maintained guides in the reviewed cases. This source/evidence review does not close the separate endurance, final-candidate, backend, or release-owner gates.
-- [ ] Record exact commits, executed checks, limitations, and an explicit local go/no-go assessment.
+- [x] Complete and review the one-hour-per-JDK ordinary-lane endurance matrix against frozen `5566dfb`. JDK 17, 21 and 25 finish at 14:41, 15:41 and 16:42 UTC respectively; the [completed matrix](#completed-endurance-matrix) records exact outcomes, audits and limits.
+- [x] Record exact commits, executed checks, limitations, and an explicit [local go/no-go assessment](#local-readiness-assessment). External acceptance, ownership and publication gates remain open.
 
 ## After the work block: external gates
 

@@ -2,7 +2,7 @@
 
 Use the core to report a `Throwable` or an explicit `ErrorInfo`, attach bounded application context, and manage delivery and shutdown. All public types in this guide are in `com.raygun.kotlin`.
 
-This guide describes the **unpublished local prototype**, not a release approval, a published dependency, or verified Raygun ingestion/grouping. Use JDK 17 for these local examples; target-17 bytecode alone does not qualify every later runtime. There are no approved release coordinates or license. Start with the repository's [local artifact qualification](../../README.md#development-status) and [local sample instructions](../../samples/README.md), not an invented Maven Central dependency. Framework integration is separate; this page describes only the core.
+This guide describes the **unpublished alpha**, not a release approval, a published dependency, or verified Raygun ingestion/grouping. Use JDK 17 for these local examples; target-17 bytecode alone does not qualify every later runtime. The project uses the [MIT License](../../LICENSE); public release coordinates haven't been approved. Start with the repository's [local artifact qualification](../../README.md#development-status) and [local sample instructions](../../samples/README.md), not an invented Maven Central dependency. Framework integration is separate; this page describes only the core.
 
 For delivery, persistence, privacy, and shutdown details, see [Core operations](operations.md). For release evidence and unresolved gates, see the [release-candidate checklist](../release-candidate.md).
 

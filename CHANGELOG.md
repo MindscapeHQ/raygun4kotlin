@@ -2,10 +2,11 @@
 
 ## Unreleased
 
-This is an unpublished Kotlin/JVM candidate, not a production release. Public coordinates, license/ownership, maintainers, and release approval remain open. Real Raygun acceptance, routing, and grouping require separately authorized qualification.
+This is an unpublished, alpha-level Kotlin/JVM Crash Reporting provider under active development, not a production release. The project uses the [MIT License](LICENSE). Public coordinates, maintainers, and release approval remain open. Real Raygun acceptance, routing, and grouping require separately authorized qualification.
 
 ### Added
 
+- MIT license, copyright 2026 Raygun Limited.
 - Kotlin-first JVM-17 client with manual `Throwable` and explicit `ErrorInfo` reporting, bounded application context, per-event filtering and replacement, and explicit application version.
 - Main generic-ingestion field representation: user, tags, custom/error data, grouping key, request/response, breadcrumbs, all 28 typed environment inputs, and explicit cause/frame columns. Collection is opt-in, not automatic.
 - Optional `responseStatusDescription` context and snapshot access, representing the additional response field in Raygun's troubleshooting example. Code and description replace inherited response context together; backend consumption/display remains unqualified.

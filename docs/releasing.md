@@ -49,7 +49,7 @@ After local qualification, the release owner must separately approve and arrange
 
 1. A dedicated disposable Raygun test application, ingestion key, synthetic fixture budget, execution window, and permission to send. Do not discover or reuse unrelated application credentials. Follow the [backend qualification procedure](../qualification/backend/README.md#credential-and-approval-boundary).
 2. Real acceptance and stored raw-data inspection, truthful Kotlin routing and selected hasher, original causes/frames, unknown-line and frameless acceptance, recursive privacy, default grouping relationships, and custom-grouping controls. A local or remote HTTP 202 alone is insufficient.
-3. License, copyright ownership, dependency notices, approved public coordinates, maintainers, support policy, and security-reporting route. Do not invent legal ownership or publish with placeholder metadata.
+3. Dependency notices, approved public coordinates, maintainers, support policy, and security-reporting route. Preserve the project's [MIT license and copyright notice](../LICENSE) in distributions, and don't publish with placeholder metadata.
 4. An approved SDK version, release notes, signing/provenance policy, and publication destination. The root build version drives SDK payload identity and JAR manifests; qualification Maven aliases are not release coordinates. Review independently pinned wire expectations when deliberately changing identity.
 5. Separate authorization to push, tag, merge, sign, publish, and announce. Rehearse approved external steps against their actual destination before executing them; this repository defines only a local qualification publication.
 

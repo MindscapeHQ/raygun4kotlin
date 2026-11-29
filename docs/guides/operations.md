@@ -2,7 +2,7 @@
 
 Use this guide to choose reporting boundaries, understand delivery outcomes, protect stored reports, and shut down the core without assuming that admission means remote success. The [API and usage guide](api.md) lists the implemented configuration and payload types.
 
-This is an **unpublished local prototype**, not production approval or verified Raygun service integration. No release coordinates or license have been approved. The [release-candidate checklist](../release-candidate.md) tracks local evidence and separate runtime, backend, legal, and publication gates. Local tests cannot establish real Raygun acceptance, storage, routing, or grouping.
+This is an **unpublished alpha**, not production approval or verified Raygun service integration. The project uses the [MIT License](../../LICENSE); public release coordinates haven't been approved. The [release-candidate checklist](../release-candidate.md) tracks local evidence and separate runtime, backend, dependency-notice, and publication gates. Local tests cannot establish real Raygun acceptance, storage, routing, or grouping.
 
 ## Separate admission from delivery
 

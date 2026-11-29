@@ -1,6 +1,6 @@
 # Kotlin/JVM Crash Reporting documentation
 
-This repository contains an unpublished Kotlin/JVM Crash Reporting core, local samples and qualification tools, and the research behind its design. The local prototype is not an approved release or a verified Raygun service integration. There are no approved release coordinates or license.
+This repository contains an alpha-level Kotlin/JVM Crash Reporting provider, local samples and qualification tools, and the research behind its design. It's under active development, not an approved release or a verified Raygun service integration. The project uses the [MIT License](../LICENSE); public release coordinates haven't been approved.
 
 ## Use the core
 
@@ -31,7 +31,7 @@ Use the checklist's revisioned evidence for candidate status, the [root developm
 
 The [requirements](requirements.md) record product scope. [Prototype implementation findings](reports/Prototype%20implementation%20findings.md) preserve observations and milestones at their recorded checkpoints; they are not final-candidate certification. The [backend-provider comparison](reports/Backend%20provider%20comparison.md) explains release ownership and qualification priorities. [Prototype API coverage](research_notes/Kotlin%20crash%20reporting%20architecture/prototype-api-coverage.md) separates generic ingestion fields from management, symbols, and minidump contracts.
 
-Real backend acceptance/routing/grouping, approved coordinates, license/notices, maintainers, supported versions, and publication need separate evidence and owner decisions. Completing local checks does not close those gates.
+Real backend acceptance/routing/grouping, approved coordinates, dependency notices, maintainers, supported versions, and publication need separate evidence and owner decisions. Completing local checks does not close those gates.
 
 ## Start with the working proposal
 

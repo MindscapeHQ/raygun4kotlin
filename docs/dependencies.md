@@ -1,6 +1,6 @@
 # Review runtime dependencies before release
 
-The core and optional Ktor adapter have different dependency costs. This inventory records the candidate resolved on November 26, 2026; it is not a project license, approved notice bundle, vulnerability clearance, dependency lock, or support promise. Release ownership and legal decisions remain open in the [release checklist](release-candidate.md).
+The core and optional Ktor adapter have different dependency costs. The project uses the [MIT License](../LICENSE); dependencies keep their own licenses. This inventory records the candidate resolved on November 26, 2026; it is not an approved notice bundle, vulnerability clearance, dependency lock, or support promise. Release ownership and dependency-notice review remain open in the [release checklist](release-candidate.md).
 
 ## Core runtime
 
@@ -134,7 +134,7 @@ License labels above were read from the resolved versions' Maven POM declaration
 
 Before distribution, the release owner must:
 
-1. Choose the SDK's own license and copyright holder. Dependency licenses do not select a license for this project.
+1. Include the project's [MIT license and copyright notice](../LICENSE) in source and binary distributions. This license doesn't replace dependency licenses or notices.
 2. Review the exact upstream license, copyright, and notice requirements for each distributed component, and preserve applicable texts. Do not assume every JAR embeds every required notice.
 3. Distinguish publishing unshaded SDK artifacts from shipping a bundled sample application or trimmed JDK image. A bundled image adds JDK/vendor licensing and application-only dependencies to the review.
 4. Review current advisories against the resolved release graph, including transitive dependencies, and record the review date and source. The dated lookup above does not replace that release review; no vulnerability scan or advisory clearance is claimed by the local rehearsal.

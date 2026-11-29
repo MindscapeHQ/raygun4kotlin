@@ -81,7 +81,8 @@ Evidence: `.amp/in/artifacts/rc-endurance-5566dfb/manifest.json`, `review-summar
 
 - [ ] Obtain dedicated Raygun test-application access and explicit permission for synthetic test events. Do not discover or use existing credentials during this block.
 - [ ] Verify real service acceptance, truthful Kotlin provider routing, selected hasher, grouping relationships, cause chains, custom grouping, recursive omissions, unknown lines, and frameless output. Local HTTP 202 is not this evidence.
-- [ ] Agree the project license, copyright holder, notices, release coordinates, maintainers, and supported versions with the owner. Do not choose a legal license or fabricate ownership metadata.
+- [x] Add the owner-requested [MIT License](../LICENSE), copyright 2026 Raygun Limited.
+- [ ] Review dependency notices and agree release coordinates, maintainers, and supported versions with the owner.
 - [ ] Obtain separate approval for pushing, tagging, merging, signing, and publication.
 
 ## Work record

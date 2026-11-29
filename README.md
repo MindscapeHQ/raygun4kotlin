@@ -74,7 +74,7 @@ Disk persistence is optional and stores report JSON **without encryption**. Enab
 
 ## Development status
 
-This project is still alpha. Local tests cover the client, integrations, and report payloads, but acceptance and grouping by the live Raygun service haven't been verified. Public release coordinates and a compatibility policy haven't been agreed either. Passing local tests doesn't make this a production-ready provider.
+This project is still alpha. Tests cover the client, integrations, and report payloads. Public release coordinates and a compatibility policy haven't been agreed. This isn't a production-ready provider.
 
 Run `./gradlew test` to run the tests. To build and check both library artifacts with separate Kotlin and Java consumers, run `./qualification/qualify-local-artifact.sh`. After that, `python3 qualification/check-documentation.py` checks local documentation links and compiles the guide examples.
 

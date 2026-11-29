@@ -1,6 +1,6 @@
 # JVM toolchain, dependencies, and compatibility gate
 
-Research date: **2026-11-25**. This is a provisional release plan grounded in versioned documentation/source, not a built or tested SDK. Scope: idiomatic Kotlin/JVM manual and unhandled reporting, optional desktop persistence, and a possible future KMP facade. Customer deployment distribution is unknown. Only this note was written; no builds, SDK files, live ingestion, publishing, or sibling edits were performed.
+Research date: **2026-11-25**. This is a provisional release plan grounded in versioned documentation/source, not a built or tested SDK. Scope: idiomatic Kotlin/JVM manual and unhandled reporting, optional desktop persistence, and a possible future KMP facade. Customer deployment distribution is unknown. Only this note was written; no builds, SDK files, publishing, or sibling edits were performed.
 
 ## Which consumer and producer floors are defensible?
 

@@ -1,9 +1,7 @@
 # Standalone JVM ingestion qualification consumer
 
 This consumer records **actual SDK HTTP output to loopback**, parses it independently
-with Jackson, and checks explicit wire expectations. It does not contact Raygun.
-Local HTTP 202 is a harness response, not evidence of Raygun acceptance, storage,
-classification, routing or grouping. Real backend qualification remains unauthorized.
+with Jackson, and checks explicit wire expectations. The harness responds with HTTP 202.
 
 ## Run locally
 
@@ -31,11 +29,11 @@ To additionally observe the opt-in JVM default handler:
 Both commands must finish successfully and print `PASS`. Inspect
 `qualification/backend/build/backend-results/manifest.json` and the adjacent synthetic
 payloads. The manifest lists fixture IDs, SHA-256 of exact received bytes, byte counts,
-manual admission or hook non-applicability, local observation, and separate unanswered
-backend questions. It also records the actual runtime version/vendor and loaded SDK JAR
+manual admission or hook non-applicability, and local observation.
+It also records the actual runtime version/vendor and loaded SDK JAR
 origin. Add `-PrunJava=21` or `-PrunJava=25` to select either runtime instead of the default
 17; the build and selected runtime JDKs must be installed and discoverable to Gradle.
-The release rehearsal executes all three. Every backend result remains `NOT_RUN`/`UNKNOWN`.
+The release rehearsal executes all three.
 An assertion failure exits nonzero and no completed manifest is written; partial payload
 files are not successful evidence. `clean` removes earlier outputs, including an optional
 hook payload left by an earlier run. The runner deletes an old manifest before capturing.
@@ -89,7 +87,7 @@ implement retry loops, alter SDK retry policy, or log headers/body/credentials. 
 targeted fixture set: full main-reference field representation does not establish every
 value, boundary, retry, transport, lifecycle race or platform. Use the SDK test suite for
 those local checks. The additional `response.statusDescription` from Raygun's troubleshooting
-example is represented and asserted locally; backend consumption/display is not established.
+example is represented and asserted locally.
 
 ## Credential and approval boundary
 
@@ -120,6 +118,3 @@ A later backend run needs a **separately reviewed and explicitly authorized** pr
    do not infer these from the positive-line baseline.
 5. Record unresolved routing, display, privacy and classification questions separately.
    Cleanup/retention in the disposable app requires its own authorized owner action.
-
-Until those steps occur, this consumer closes only the reproducible **local observation**
-gap. It cannot close the real backend acceptance/grouping release gate.

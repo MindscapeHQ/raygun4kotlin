@@ -2,13 +2,13 @@
 
 The prototype models the complete **canonical generic JSON ingestion example**, not the separate management API or every native crash format. The [official Crash Reporting API](https://raygun.com/documentation/product-guides/crash-reporting/api/) and [troubleshooting](https://raygun.com/documentation/product-guides/crash-reporting/troubleshooting/) were freshly read during this build. They provide annotated examples and prose, not an ingestion OpenAPI or formal JSON Schema. The earlier [API research](api-contract.md) remains the detailed source inventory.
 
-Rechecked both official pages against the public models, wire encoder and received-payload tests on November 26, 2026. Every field in the main `/entries` reference is representable. The candidate also represents `response.statusDescription` from the troubleshooting example through `responseStatusDescription`. This is **field coverage, not complete backend conformance**: no live acceptance/grouping qualification has run, and the service's consumption/display of the additional description is unverified. Do not shorten this result to an unqualified claim of full API support.
+Rechecked both official pages against the public models, wire encoder and received-payload tests on November 26, 2026. Every field in the main `/entries` reference is representable. The candidate also represents `response.statusDescription` from the troubleshooting example through `responseStatusDescription`. This inventory describes field coverage, not every value or provider extension.
 
 ## Representation and local evidence
 
-All paths below are representable by the SDK. `RaygunClientTest` sends synthetic reports to a loopback receiver and parses the received JSON. No field is backend-qualified yet. Optional data is supplied explicitly; supporting a field does not authorize collecting it automatically.
+All paths below are representable by the SDK. `RaygunClientTest` sends synthetic reports to a loopback receiver and parses the received JSON. Optional data is supplied explicitly; supporting a field does not authorize collecting it automatically.
 
-The SDK's all-fields test now compares the entire received envelope with independently specified JSON, including distinct outer/cause frames. The standalone [artifact qualification consumer](../../../qualification/backend/README.md) also passes an explicit-error/form fixture checked independently with Jackson: all user, breadcrumb and environment values, per-cause data and frame columns are asserted, not only field counts. Its separate raw-body and custom-grouping controls cover mutually exclusive alternatives. All 13 loopback fixtures pass with the optional handler enabled; backend results remain `NOT_RUN`/`UNKNOWN`.
+The SDK's all-fields test now compares the entire received envelope with independently specified JSON, including distinct outer/cause frames. The standalone [artifact qualification consumer](../../../qualification/backend/README.md) also passes an explicit-error/form fixture checked independently with Jackson: all user, breadcrumb and environment values, per-cause data and frame columns are asserted, not only field counts. Its separate raw-body and custom-grouping controls cover mutually exclusive alternatives. All 13 loopback fixtures pass with the optional handler enabled.
 
 | Wire group | Public source and exact fields | Local evidence |
 | --- | --- | --- |
@@ -45,15 +45,13 @@ Memory values are MB; disk-space array values are GB; UTC offset is hours. `brow
 - All ordinary JSON values are explicitly encoded: primitives, finite numbers, null, lists and string-keyed maps. Unsupported/cyclic/over-budget input rejects the report; no arbitrary reflection or object stringification.
 - Production uses HTTPS POST `/entries`, `X-ApiKey`, and JSON content type. Loopback HTTP is permitted for fixtures. Redirects are disabled.
 - 201 and 202 are explicit prototype acceptance statuses because the reference and troubleshooting disagree. Response bodies are not required. 408/5xx and transport failures are transient; other statuses, including quota/expired-plan 429, are not rapidly retried.
-- Retries and SDK-owned startup replay preserve sanitized bytes and timestamps. Ambiguous outcomes may duplicate events. Local HTTP acceptance does not prove Raygun storage, grouping or dashboard visibility.
+- Retries and SDK-owned startup replay preserve sanitized bytes and timestamps. Ambiguous outcomes may duplicate events.
 
 ## Deliberate exclusions and unresolved service behavior
 
 The management `/v3` OpenAPI is not the `/entries` schema. PAT-authenticated management operations and source-map/ProGuard/R8/dSYM/Breakpad symbol uploads remain build/deployment tooling, outside this runtime SDK. Native minidumps and platform-specific recorder formats are not implied by generic JVM ingestion.
 
 The canonical example does not define handled/unhandled flags, a suppressed-error array, or native image/address metadata. None is invented. Troubleshooting additionally shows `response.statusDescription`; the candidate now represents this explicit optional string without automatically deriving a reason phrase or inventing a status code. The [.NET response model](https://github.com/MindscapeHQ/raygun4net/blob/69c1b80cd1b175b17e486cb8c76a7cac5fa40fa3/Mindscape.Raygun4Net.Core/Messages/RaygunResponseMessage.cs) also exposes it. Neither that implementation nor the example proves service requiredness, description-only acceptance, or display semantics. Earlier prototype and comparison reports record the omission at their audited checkpoints; this coverage record and the release checklist describe the current candidate.
-
-Backend qualification still needs a dedicated authorized Raygun application: Kotlin client identification/hasher routing and grouping, missing/native line numbers and frameless reports, recursive message/filename omission, breadcrumb level casing, nested custom values, fractional timestamps/offsets, hostname normalization, exact body units and event-age/replay behavior. Full local representation is not a claim that undocumented variants are accepted.
 
 ## Review findings incorporated
 

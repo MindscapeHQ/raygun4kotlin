@@ -2,7 +2,7 @@
 
 Use the core to report a `Throwable` or an explicit `ErrorInfo`, attach bounded application context, and manage delivery and shutdown. All public types in this guide are in `com.raygun.kotlin`.
 
-This guide describes the **unpublished alpha**, not a release approval, a published dependency, or verified Raygun ingestion/grouping. Use JDK 17 for these local examples; target-17 bytecode alone does not qualify every later runtime. The project uses the [MIT License](../../LICENSE); public release coordinates haven't been approved. Start with the repository's [local artifact qualification](../../README.md#development-status) and [local sample instructions](../../samples/README.md), not an invented Maven Central dependency. Framework integration is separate; this page describes only the core.
+This guide describes the **unpublished alpha**, not a release approval or a published dependency. Use JDK 17 for these local examples; target-17 bytecode alone does not qualify every later runtime. The project uses the [MIT License](../../LICENSE); public release coordinates haven't been approved. Start with the repository's [local artifact qualification](../../README.md#development-status) and [local sample instructions](../../samples/README.md), not an invented Maven Central dependency. Framework integration is separate; this page describes only the core.
 
 For delivery, persistence, privacy, and shutdown details, see [Core operations](operations.md). For release evidence and unresolved gates, see the [release-candidate checklist](../release-candidate.md).
 
@@ -127,7 +127,7 @@ The per-capture `configure` lambda runs before the core's manual-capture excepti
 
 `capture(Throwable)` preserves the JVM exception class and available message, original frame order, class/method/file information, and nonnegative line numbers. Negative/unknown JVM line numbers are omitted. It follows `cause` order and stops identity cycles. It does not report suppressed exceptions, fabricate columns or missing locations, or unwrap framework wrappers automatically.
 
-The fixed projection limits are 64 frames for each error and 8 errors in the cause chain, including the outer error. Error strings follow the text bounds described in [Context limits](#context-limits). Message and filename privacy apply recursively before the manual callback and before storage/delivery. Backend acceptance and grouping of frameless errors and unknown locations remain unqualified.
+The fixed projection limits are 64 frames for each error and 8 errors in the cause chain, including the outer error. Error strings follow the text bounds described in [Context limits](#context-limits). Message and filename privacy apply recursively before the manual callback and before storage/delivery.
 
 ### Explicit ErrorInfo and StackFrame
 
@@ -180,7 +180,7 @@ The initial builder values are null or empty:
 | `tag(value)` | `String` argument | Adds a tag to an insertion-ordered set. Default and report tags are unioned without duplicates. There is no public tags setter or clear method. |
 | `customData` | `Map<String, Any?> = emptyMap()` | Maps to `details.userCustomData`. Top-level report keys replace default keys. |
 | `errorData` | `Map<String, Any?> = emptyMap()` | Top-level merge of default and report data, then overlay onto the outer error's explicit `ErrorInfo.data`. Report/context keys win collisions; inner-error data is separate. |
-| `groupingKey` | `String? = null` | Non-null overrides inherited key; requires 1–100 UTF-16 code units. Backend grouping effects require qualification. |
+| `groupingKey` | `String? = null` | Non-null overrides inherited key; requires 1–100 UTF-16 code units. |
 | `machineName` | `String? = null` | Non-null replaces inherited value. Does not inspect the host. |
 | `request` | `RequestData? = null` | Non-null replaces the whole inherited request, not individual fields. |
 | `responseStatusCode` | `Int? = null` | Must be 100–599. Maps to `details.response.statusCode`; see whole-response replacement below. |
@@ -191,7 +191,7 @@ The initial builder values are null or empty:
 
 Map merging is **shallow**, not recursive. An empty report map does not remove default keys. For inherited optional fields other than user identity, assigning null means inherit, not clear. The occurrence timestamp follows its separate rule in the table. Empty report breadcrumbs do not clear inherited breadcrumbs. An environment with no supplied fields also does not clear a default environment. To remove optional context, return a `withContext` replacement from the manual filter; it starts without defaults.
 
-The two response properties form one optional response object. Supplying either property replaces the **whole** default response, so a report-specific code cannot retain a misleading default description. Supply both when both apply. Leaving both null inherits the default object; `withContext {}` removes it. Description-only context is accepted locally without inventing a status code. Neither property is derived from the ingestion response or proves that your application's response reached its caller. The description appears in Raygun's [troubleshooting example](https://raygun.com/documentation/product-guides/crash-reporting/troubleshooting/#send-test-crash-report), not the main API example; its backend consumption/display and description-only acceptance still require service qualification.
+The two response properties form one optional response object. Supplying either property replaces the **whole** default response, so a report-specific code cannot retain a misleading default description. Supply both when both apply. Leaving both null inherits the default object; `withContext {}` removes it. Description-only context is accepted locally without inventing a status code. Neither property is derived from the ingestion response or proves that your application's response reached its caller. The description appears in Raygun's [troubleshooting example](https://raygun.com/documentation/product-guides/crash-reporting/troubleshooting/#send-test-crash-report), not the main API example.
 
 For user identity, the final assignment wins. `user = RaygunUser(...)` replaces an inherited user, including fields such as email. A subsequent `userId = "other-id"` removes those extra fields. Either `userId = null` or `user = null` clears all inherited identity for that event only. It does not alter defaults used for uncaught events or future manual captures. Avoid request-specific identity in application-wide defaults.
 

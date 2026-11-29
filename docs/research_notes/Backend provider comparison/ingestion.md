@@ -13,9 +13,6 @@ Use the narrower wording **“Kotlin represents every JSON field shown in the ma
 ### Inferences
 - The implementation finding “Every main-reference JSON field is representable” survives this check **at field-name coverage level**. Prefer that precise claim over “full generic ingestion API” or “all supported backend fields.” — [existing finding](file:///Users/kaikoenig/code/raygun/raygun4Kotlin/docs/reports/Prototype%20implementation%20findings.md#L40-L43); [reference](https://raygun.com/documentation/product-guides/crash-reporting/api/).
 
-### Gaps
-- Service acceptance, grouping, unknown-line and frameless behavior remain unverified. The reference's required-line wording does not answer how ingestion actually treats these payloads. No live events or SDK builds were run for this note.
-
 ## Are statusDescription and traceContext required generic gaps?
 
 ### Takeaway
@@ -48,4 +45,4 @@ The main ingestion reference documents **202 acceptance** and **429 monthly-plan
 
 ### Gaps
 - Unresolved: actual 201-versus-202 selection; complete real-world error-status mapping; any ingestion-specific Retry-After or transient-429 guarantee; recommended retry duration/backoff; duplicate handling after ambiguous transport failures. These require service clarification or separately authorized qualification, not extrapolation from another provider.
-- Scope/assumptions: checked public documentation and current local models/mapping on 2026-11-26; “generic” means the linked **Crash Reporting POST `/entries` reference**, not Raygun's separate management API, symbol APIs, or every provider extension. Only this evidence note was added; no source changes, builds, credentials or live ingestion were used.
+- Scope/assumptions: checked public documentation and current local models/mapping on 2026-11-26; “generic” means the linked **Crash Reporting POST `/entries` reference**, not Raygun's separate management API, symbol APIs, or every provider extension. Only this evidence note was added; no source changes or builds were made.

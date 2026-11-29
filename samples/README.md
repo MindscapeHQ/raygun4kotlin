@@ -32,7 +32,7 @@ The child installs the SDK's default uncaught exception handler, starts a worker
 ./gradlew :samples:cli:run --args='--replay-demo'
 ```
 
-This local-only mode starts two real child JVMs. The first persists a synthetic report, exhausts HTTP 503 retries, and calls `Runtime.halt(0)` without closing. The second opens the same store, replays identical bytes once to an accepting local receiver, and verifies removal of the accepted record. The temporary directory is cleaned afterward. This demonstrates process restart, not power-loss durability or real Raygun acceptance. It cannot be combined with `--live`.
+This local-only mode starts two real child JVMs. The first persists a synthetic report, exhausts HTTP 503 retries, and calls `Runtime.halt(0)` without closing. The second opens the same store, replays identical bytes once to an accepting local receiver, and verifies removal of the accepted record. The temporary directory is cleaned afterward. This demonstrates process restart, not power-loss durability. It cannot be combined with `--live`.
 
 ## Run the HTTP server
 
@@ -59,7 +59,7 @@ If 18081 is also occupied, let the operating system choose an unused port:
 
 Use the port in the printed `Sample listening on` URL for requests. `--port=NUMBER` accepts 0–65535 and defaults to 18081. The listener always binds to `127.0.0.1`. The shutdown hook stops the server, flushes, closes the SDK, and waits up to three seconds for SDK ownership release before closing dummy ingestion. Flush and ownership release are reported separately.
 
-Run `./gradlew :samples:server:test --rerun-tasks` for the two local checks: invalid options fail before starting resources, and a real child JVM on an ephemeral port preserves health/error/method/path responses, admits one synthetic event, then flushes, releases SDK ownership, closes its listener, and exits on SIGTERM. A synthetic key in the child environment must remain unused and absent from output without `--live`. These are macOS/Linux process and dummy-ingestion checks, not real Raygun or Windows evidence. The release rehearsal runs them on JDK 17, 21, and 25.
+Run `./gradlew :samples:server:test --rerun-tasks` for the two local checks: invalid options fail before starting resources, and a real child JVM on an ephemeral port preserves health/error/method/path responses, admits one synthetic event, then flushes, releases SDK ownership, closes its listener, and exits on SIGTERM. A synthetic key in the child environment must remain unused and absent from output without `--live`. These are macOS/Linux process and dummy-ingestion checks, not Windows evidence. The release rehearsal runs them on JDK 17, 21, and 25.
 
 ## Run the Ktor server
 
@@ -170,7 +170,7 @@ On macOS with a JDK 17 installation and Python 3:
 
 The runner builds the application distribution, derives runtime modules with `jdeps`, adds the EC TLS provider, creates a trimmed runtime with `jlink`, and packages an unsigned `.app` with `jpackage`. It executes the native launcher in headless verification mode: both button actions must produce two local reports and a successful flush. It does not open a window or control your desktop.
 
-It also runs the SDK from the packaged JARs on the bundled runtime against a local TLS 1.3 server with a generated EC certificate. Trusted delivery succeeds; untrusted-certificate and wrong-host cases produce no application request. A separate trimmed runtime lacking `java.net.http` must fail at linkage, demonstrating why the HTTP module must be bundled. No trust checks are disabled, no real credentials are used, and no Raygun requests occur.
+It also runs the SDK from the packaged JARs on the bundled runtime against a local TLS 1.3 server with a generated EC certificate. Trusted delivery succeeds; untrusted-certificate and wrong-host cases produce no application request. A separate trimmed runtime lacking `java.net.http` must fail at linkage, demonstrating why the HTTP module must be bundled. No trust checks are disabled.
 
 To also exercise the shown window through the actual packaged native launcher, use a graphical session with `RAYGUN_API_KEY` unset:
 

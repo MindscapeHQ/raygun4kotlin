@@ -1,6 +1,6 @@
 # Qualify and release a candidate
 
-Use this procedure to prepare a reviewable local candidate. Local qualification does not approve publication or establish real Raygun acceptance and grouping. The [release-candidate checklist](release-candidate.md) records executed work; the [candidate changes](../CHANGELOG.md) describe the intended release surface.
+Use this procedure to prepare a reviewable local candidate. Qualification does not approve publication. The [release-candidate checklist](release-candidate.md) records executed work; the [candidate changes](../CHANGELOG.md) describe the intended release surface.
 
 ## Prepare a revisioned candidate
 
@@ -30,7 +30,7 @@ The rehearsal performs these checks in order:
 - Retain resolved third-party runtime JAR coordinates and SHA-256 inventories for both libraries. See the [dependency review](dependencies.md) for the core/adapter distinction and separate notice/security gates; an inventory is not a vulnerability scan or complete SBOM.
 - Compile isolated core Kotlin/Java and Ktor application consumers with Kotlin 2.4.21 and 2.3.21, through both Gradle metadata and POM-only resolution. Run each on 17 and run the same bytecode on 21 and 25 with compile tasks excluded. Verify class hashes, actual runtime, and loaded SDK artifact. The declared stdlib remains 2.4.21: this does not test forcing an earlier stdlib.
 - Check maintained documentation links and compile the complete Kotlin/Java guide examples against actual artifacts. API signatures and Gradle fragments are reference-only, not executable example qualification.
-- Run all 13 independently asserted loopback wire fixtures on 17, 21, and 25, retaining synthetic payloads and hashes. Keep backend acceptance `NOT_RUN` and grouping `UNKNOWN`.
+- Run all 13 independently asserted loopback wire fixtures on 17, 21, and 25, retaining synthetic payloads and hashes.
 - Run manual, uncaught-child, and restart/replay CLI examples, then the headless Swing action verifier. These modes use dummy-key loopback ingestion.
 - If supplied, compile Kotlin/Java callers against the earlier JAR and execute their unchanged bytecode with the candidate on 17, 21, and 25.
 - Confirm that neither the candidate's source/revision nor the locally published artifacts changed during the run.

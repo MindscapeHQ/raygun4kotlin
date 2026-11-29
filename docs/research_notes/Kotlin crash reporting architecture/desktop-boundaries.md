@@ -158,7 +158,7 @@ Use forked processes so a thrown main/UI failure, `System.exit`, or hung quit ca
 
 - Desktop/customer deployment share, offline frequency, mandatory persistence requirements, allowed local retention, consent basis, backup exclusions, and sandbox packaging are not known. The follow-up recommendation assumes offline durability is useful rather than a contracted launch requirement.
 - Filesystem durability, ACLs/encryption, migration, duplicate delivery after uncertain HTTP completion, and replay-to-Raygun acceptance require separate implementation/contract review if persistence is approved. No filesystem or HTTP behavior was tested here.
-- No runtime implementation, builds, tests, live ingestion, or external service writes were performed. Only this note is the assigned workspace output.
+- No runtime implementation, builds or tests were performed. Only this note is the assigned workspace output.
 
 #### Local clones
 

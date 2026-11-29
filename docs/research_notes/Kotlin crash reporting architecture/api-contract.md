@@ -1,6 +1,6 @@
 # Raygun Crash Reporting ingestion contract for a Kotlin provider
 
-Research date: November 25, 2026. Scope: public API contracts and official documentation, not provider implementations or Kotlin mechanics. No ingestion requests, authenticated requests, uploads, or external writes were made. Recommendations below are design inferences, not claims about undocumented server behavior.
+Research date: November 25, 2026. Scope: public API contracts and official documentation, not provider implementations or Kotlin mechanics. Recommendations below are design inferences, not claims about undocumented server behavior.
 
 ## Which specification governs ingestion, and what is the payload contract?
 

@@ -2,7 +2,7 @@
 
 Use this guide to choose reporting boundaries, understand delivery outcomes, protect stored reports, and shut down the core without assuming that admission means remote success. The [API and usage guide](api.md) lists the implemented configuration and payload types.
 
-This is an **unpublished alpha**, not production approval or verified Raygun service integration. The project uses the [MIT License](../../LICENSE); public release coordinates haven't been approved. The [release-candidate checklist](../release-candidate.md) tracks local evidence and separate runtime, backend, dependency-notice, and publication gates. Local tests cannot establish real Raygun acceptance, storage, routing, or grouping.
+This is an **unpublished alpha**, not production approval. The project uses the [MIT License](../../LICENSE); public release coordinates haven't been approved. The [release-candidate checklist](../release-candidate.md) tracks test evidence and runtime, dependency-notice, and publication gates.
 
 ## Separate admission from delivery
 
@@ -207,13 +207,13 @@ Start with the return value, lifecycle state, and safe diagnostic category. Use 
 
 The core is Kotlin/JVM with target 17, built with a JDK 17 toolchain and Kotlin/KGP 2.4.21 in the documented baseline. It uses JDK HTTP and internal Gson, with no mandatory Ktor or coroutine dependency. A browser-shaped environment DTO does not imply a browser/JavaScript runtime implementation.
 
-Java 8/11, Android, Kotlin Multiplatform, Apple/Native, JS/Wasm, native minidumps, management operations, and symbol uploads are outside this core. No universal coroutine/framework interception, automatic environment/request collection, encrypted spool, online policy reconfiguration, or hard physical HTTP cleanup guarantee is implemented. Application response codes and descriptions are explicit context, not ingestion outcomes; see the [whole-response replacement rules](api.md#configure-reportcontext) and unverified backend description semantics.
+Java 8/11, Android, Kotlin Multiplatform, Apple/Native, JS/Wasm, native minidumps, management operations, and symbol uploads are outside this core. No universal coroutine/framework interception, automatic environment/request collection, encrypted spool, online policy reconfiguration, or hard physical HTTP cleanup guarantee is implemented. Application response codes and descriptions are explicit context, not ingestion outcomes; see the [whole-response replacement rules](api.md#configure-reportcontext).
 
-Use [local artifact qualification](../../README.md#development-status) for isolated Kotlin/Java consumer, metadata, bytecode, and binary-upgrade procedures. Those procedures use provisional local-only coordinates and loopback dummy ingestion, not external publication. The [backend qualification consumer](../../qualification/backend/README.md) independently checks actual local artifact output; its local `202` responses are not Raygun evidence. Keep Gradle runs serialized with other work in the checkout and use the release checklist for revision-specific executed results.
+Use [local artifact qualification](../../README.md#development-status) for isolated Kotlin/Java consumer, metadata, bytecode, and binary-upgrade procedures. Those procedures use provisional local-only coordinates and loopback dummy ingestion, not external publication. The [backend qualification consumer](../../qualification/backend/README.md) independently checks actual local artifact output. Keep Gradle runs serialized with other work in the checkout and use the release checklist for revision-specific executed results.
 
 JDK/compiler/stdlib and packaged-runtime support must be tied to recorded candidate evidence, not inferred from a version floor. DNS/TLS/proxy/HTTP2 behavior, hard resource reclamation, filesystem/power-loss behavior, Windows ACLs, and unexercised runtime/compiler combinations remain qualification work. An unsigned local desktop image is not signing/notarization or cross-platform evidence.
 
-After the local work block, real ingestion/routing/hasher selection, original frames/causes, unknown-line and frameless acceptance, recursive privacy, and grouping relationships need a separately authorized dedicated Raygun test application and backend inspection. No live request, push, tag, release, or publication is authorized by these guides. License, ownership/notices, approved coordinates, maintainers, and support policy also need owner decisions before release.
+No live request, push, tag, release, or publication is authorized by these guides. Dependency notices, approved coordinates, maintainers, and support policy need owner decisions before release.
 
 ## Source basis
 

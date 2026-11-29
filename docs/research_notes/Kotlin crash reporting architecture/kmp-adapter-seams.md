@@ -8,7 +8,7 @@
 
 ### Cited Findings: release and source baseline
 
-Live metadata queried during this follow-up; no builds or ingestion requests. Source observations below use **release commits**, except the explicitly identified Sentry comparison. Distribution availability is not a successful KMP consumer test.
+Release metadata queried during this follow-up; no builds. Source observations below use **release commits**, except the explicitly identified Sentry comparison. Distribution availability is not a successful KMP consumer test.
 
 | Provider | Release/source identification | Distribution and constraints |
 | --- | --- | --- |

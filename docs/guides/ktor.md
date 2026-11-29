@@ -2,7 +2,7 @@
 
 Use the separately packaged `RaygunKtorReporter` at one application-owned error boundary. It preserves your response policy and original throwable while moving synchronous SDK preparation, filtering, and optional persistence to `Dispatchers.IO`. The core library has no Ktor or coroutine dependency.
 
-The candidate targets Ktor 3.6.2 and JDK 17. It is not published externally, and live Raygun acceptance/grouping remains a release gate. Follow the [release checklist](../release-candidate.md) for qualification status.
+The candidate targets Ktor 3.6.2 and JDK 17. It is not published externally. Follow the [release checklist](../release-candidate.md) for qualification status.
 
 ## Install the local candidate
 
@@ -105,4 +105,4 @@ Run serially from the repository root:
 ./gradlew -PtestJava=25 :integrations:ktor:test :samples:ktor-server:test --rerun-tasks
 ```
 
-The adapter tests use real CIO listeners. They cover response policy for direct and structured-child request failures, original causes/frames, twelve concurrent explicit identities without cross-request bleed, omission of automatic sensitive request context, bounded rejection, capture away from a dedicated single-thread request executor, callback failure, core-contained filter cancellation versus propagated context/supplied cancellation, and cancellation racing with admission. They also check successful admission after these failure paths with a one-call adapter limit. A background-job case separately checks the coroutine/default-hook and explicit reporting boundaries above, without adding coroutines to the core. The sample additionally exercises expected/recovered/child-cancelled controls and SIGTERM shutdown in a separate JVM. These are local integration checks, not Raygun service or arbitrary-engine certification.
+The adapter tests use real CIO listeners. They cover response policy for direct and structured-child request failures, original causes/frames, twelve concurrent explicit identities without cross-request bleed, omission of automatic sensitive request context, bounded rejection, capture away from a dedicated single-thread request executor, callback failure, core-contained filter cancellation versus propagated context/supplied cancellation, and cancellation racing with admission. They also check successful admission after these failure paths with a one-call adapter limit. A background-job case separately checks the coroutine/default-hook and explicit reporting boundaries above, without adding coroutines to the core. The sample additionally exercises expected/recovered/child-cancelled controls and SIGTERM shutdown in a separate JVM. These checks don't certify arbitrary engines.

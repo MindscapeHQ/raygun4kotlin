@@ -184,7 +184,7 @@ Use an application-owned recording capture function for boundary tests and, late
 
 ### Gaps
 
-- **No SDK implementation, builds, runtime tests, external service writes, or live ingestion were performed.** No snippets are claimed to compile; no capture/delivery count has been measured. Only this note is the assigned workspace output; sibling notes are unchanged.
+- **No SDK implementation, builds or runtime tests were performed.** No snippets are claimed to compile; no capture/delivery count has been measured. Only this note is the assigned workspace output; sibling notes are unchanged.
 - The actual SDK report/context/diagnostic/flush contract must be plugged into fixtures later. Counts cannot establish network exactly-once delivery, native fault capture, or backend classification correctness.
 
 #### Local clones

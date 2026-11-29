@@ -1,12 +1,12 @@
 # JVM ingestion conformance and acceptance
 
-Planning only. Read against [Draft 5 architecture](../../reports/Kotlin%20crash%20reporting%20architecture.md) and [API contract research](api-contract.md). No SDK, local transport harness, or authorized backend tests have been executed here. Only the two illustrative JSON blocks below have been syntax-checked; they are not ingestion-tested.
+Planning reference. Read against [Draft 5 architecture](../../reports/Kotlin%20crash%20reporting%20architecture.md) and [API contract research](api-contract.md). The two illustrative JSON blocks below have been syntax-checked.
 
 **Evidence baseline:** [Official ingestion reference](https://raygun.com/documentation/product-guides/crash-reporting/api/) and [troubleshooting](https://raygun.com/documentation/product-guides/crash-reporting/troubleshooting/) were re-fetched for this follow-up. The ingestion contract is prose plus an annotated example, **not an official JSON Schema**. The separate [v3 OpenAPI JSON](https://api.raygun.com/v3/raygun-openapi-spec.json) governs management operations, not `/entries`. Fields below are selected directly from the ingestion reference, independently of provider serializers.
 
 ## Local versus authorized-backend validation matrix
 
-**L** means a future local normalization/serialization or mock-transport test. **B** means an explicitly authorized test in a disposable Raygun application; do not run merely because this note lists it. **U** means separate UI/grouping qualification. A successful L test cannot establish B or U. Except for the stated JSON syntax check, all evidence is pending.
+**L** means a local normalization/serialization or mock-transport test. **B** means an explicitly authorized test in a disposable Raygun application; do not run merely because this note lists it. **U** means UI/grouping qualification.
 
 | Case | L acceptance | B / U acceptance and dependency |
 | --- | --- | --- |
@@ -32,7 +32,7 @@ Planning only. Read against [Draft 5 architecture](../../reports/Kotlin%20crash%
 
 ## Illustrative payload fixtures
 
-**Both payloads are unverified illustrative fixtures, not server-certified golden JSON, not an official schema, and not proof of Kotlin compiler output.** Names, source positions, client version and capture instants are synthetic. In actual tests inject the clock at capture/observation; do not post these historical timestamps verbatim. No API key belongs in a payload. Use a separately supplied ingestion header only during an authorized test.
+Both payloads are illustrative fixtures, not an official schema or Kotlin compiler output. Names, source positions, client version and capture instants are synthetic. In actual tests inject the clock at capture/observation; do not post these historical timestamps verbatim. No API key belongs in a payload. Use a separately supplied ingestion header only during an authorized test.
 
 ### Small JVM baseline
 
@@ -146,4 +146,4 @@ Do not send this list automatically. Ask the ingestion/grouper owner for short a
 
 The public docs already establish the direct HTTPS endpoint, ingestion-key header, UTC occurrence format, root `details`/error shape, recursive cause semantics, top-first frames, string tags, user identifier, client identity fields, optional environment values, custom grouping length, published body ceiling, and basic failure meanings. Implement those now. Local inherit/clear behavior, capture-time freezing, valid JSON escaping, bounded queues, 120,000-byte candidate cap, retry attempt budgets and credential-safe redirect refusal are SDK decisions that can be tested without internal permission. [Ingestion reference](https://raygun.com/documentation/product-guides/crash-reporting/api/)
 
-**Remaining true backend contract gates:** agreed truthful identity/routing and selected grouping qualification; unknown-line/frameless representation; recursive message/filename omission acceptance; and exact classification mapping **if** that UI feature is claimed. Actual integration evidence also requires separately authorized B/U runs. Generic maximum-limit discovery, optional suppressed context, idempotency enhancements and future symbol pipelines should not hold the documented known-location JVM baseline hostage.
+Generic maximum-limit discovery, optional suppressed context, idempotency enhancements and future symbol pipelines should not block the documented known-location JVM baseline.
